@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { browser } from '@/shared/lib/browser'
@@ -42,7 +42,7 @@ describe('google calendar panel', () => {
         HttpResponse.json({ authorization_url: 'https://accounts.google.com/o/oauth2/auth?state=abc' }),
       ),
     )
-    const { user } = renderApp({ route: '/planner/agenda' })
+    const { user } = renderApp({ route: '/settings' })
 
     expect(await screen.findByText('No hay una cuenta de Google conectada.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Sincronizar ahora' })).not.toBeInTheDocument()
@@ -54,7 +54,7 @@ describe('google calendar panel', () => {
   it('preselects the linked calendar and shows the last sync', async () => {
     mockAgenda({ connected: true, calendar_id: 'primary', last_synced_at: LAST_SYNC })
     server.use(http.get(apiUrl('/planner/google/calendars'), () => HttpResponse.json(calendars)))
-    renderApp({ route: '/planner/agenda' })
+    renderApp({ route: '/settings' })
 
     const select = await screen.findByLabelText<HTMLSelectElement>('Calendario a sincronizar')
     await waitFor(() => expect(select.value).toBe('primary-id'))
@@ -74,7 +74,7 @@ describe('google calendar panel', () => {
       }),
       http.post(apiUrl('/planner/google/sync'), () => HttpResponse.json({ pulled: 3, pushed: 2, deleted: 1 })),
     )
-    const { user } = renderApp({ route: '/planner/agenda' })
+    const { user } = renderApp({ route: '/settings' })
 
     const select = await screen.findByLabelText<HTMLSelectElement>('Calendario a sincronizar')
     await waitFor(() => expect(select.value).toBe('work'))
@@ -101,13 +101,14 @@ describe('google calendar panel', () => {
 })
 
 describe('google oauth return', () => {
-  it('announces a successful connection and clears the query string', async () => {
+  // The backend callback always redirects to /planner/agenda?google=…; the agenda forwards it to settings.
+  it('forwards the return from the agenda to settings, announces the connection and clears the query string', async () => {
     mockAgenda(disconnected)
     const { router } = renderApp({ route: '/planner/agenda?google=connected' })
 
     expect(await screen.findByText('Google Calendar conectado')).toBeInTheDocument()
     await waitFor(() => expect(router.state.location.search).toBe(''))
-    expect(router.state.location.pathname).toBe('/planner/agenda')
+    expect(router.state.location.pathname).toBe('/settings')
     expect(screen.getByText('Google Calendar conectado')).toBeInTheDocument()
   })
 
@@ -123,6 +124,92 @@ describe('google oauth return', () => {
 
     expect(await screen.findByText(message)).toHaveAttribute('role', 'alert')
     await waitFor(() => expect(router.state.location.search).toBe(''))
+    expect(router.state.location.pathname).toBe('/settings')
     expect(screen.getByText(message)).toBeInTheDocument()
+  })
+})
+
+describe('google connection alert on the agenda', () => {
+  it('warns when Google Calendar is not connected and links to the settings page', async () => {
+    mockAgenda(disconnected)
+    const { user, router } = renderApp({ route: '/planner/agenda' })
+
+    const alert = (await screen.findByText('Google Calendar no está conectado.')).closest<HTMLElement>('[role="status"]')!
+    expect(alert).toHaveTextContent('Google Calendar no está conectado.')
+    const link = within(alert).getByRole('link', { name: 'Conectar en Configuraciones' })
+    expect(link).toHaveAttribute('href', '/settings')
+
+    await user.click(link)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'))
+    expect(await screen.findByRole('button', { name: 'Conectar Google Calendar' })).toBeInTheDocument()
+  })
+
+  it('stays hidden when Google Calendar is connected', async () => {
+    const status = mockAgenda({ connected: true, calendar_id: 'primary', last_synced_at: LAST_SYNC })
+    renderApp({ route: '/planner/agenda' })
+
+    await waitFor(() => expect(status.statusCalls()).toBeGreaterThanOrEqual(1))
+    expect(await screen.findByRole('heading', { name: 'Planificador' })).toBeInTheDocument()
+    expect(screen.queryByText('Google Calendar no está conectado.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Conectar en Configuraciones' })).not.toBeInTheDocument()
+  })
+
+  it('stays hidden when the status request fails', async () => {
+    let failed = false
+    mockAgenda(disconnected)
+    server.use(
+      http.get(apiUrl('/planner/google/status'), () => {
+        failed = true
+        return HttpResponse.json({ detail: 'boom' }, { status: 500 })
+      }),
+    )
+    renderApp({ route: '/planner/agenda' })
+
+    await waitFor(() => expect(failed).toBe(true))
+    expect(await screen.findByRole('heading', { name: 'Planificador' })).toBeInTheDocument()
+    expect(screen.queryByText('Google Calendar no está conectado.')).not.toBeInTheDocument()
+  })
+})
+
+describe('settings page', () => {
+  it('opens from the profile menu and holds the account email and the Google Calendar panel', async () => {
+    mockAgenda(disconnected)
+    const { user, router } = renderApp({ route: '/planner/agenda' })
+
+    await user.click(await screen.findByRole('button', { name: 'Abrir menú de perfil' }))
+    const link = await screen.findByRole('link', { name: 'Configuraciones' })
+    expect(link).toHaveAttribute('href', '/settings')
+    await user.click(link)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Configuraciones' })).toBeInTheDocument()
+    const account = screen.getByRole('heading', { name: 'Cuenta' }).closest('section')!
+    expect(within(account).getByText('runner@example.com')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Integraciones' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Google Calendar' })).toBeInTheDocument()
+    expect(await screen.findByText('No hay una cuenta de Google conectada.')).toBeInTheDocument()
+    // The menu closes once the link is followed.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Abrir menú de perfil' })).toHaveAttribute('aria-expanded', 'false'),
+    )
+  })
+
+  it('redirects the old planner settings URL to /settings, keeping the query string', async () => {
+    mockAgenda(disconnected)
+    const { router } = renderApp({ route: '/planner/settings?google=connected' })
+
+    expect(await screen.findByText('Google Calendar conectado')).toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'))
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Configuraciones' })).toBeInTheDocument()
+  })
+
+  it('no longer lists an "Ajustes" entry in the planner navigation', async () => {
+    mockAgenda(disconnected)
+    renderApp({ route: '/planner/agenda' })
+    const sidebar = within(await screen.findByRole('complementary'))
+
+    expect(await sidebar.findByRole('link', { name: 'Agenda' })).toBeInTheDocument()
+    expect(sidebar.queryByRole('link', { name: 'Ajustes' })).not.toBeInTheDocument()
   })
 })

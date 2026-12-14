@@ -5,16 +5,16 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 type Size = 'sm' | 'md'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-300',
+  primary: 'bg-brand text-on-brand shadow-soft hover:bg-brand-hover disabled:opacity-50',
   secondary:
-    'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:text-slate-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
-  danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300',
-  ghost: 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800',
+    'border border-line-strong bg-surface-raised text-ink hover:bg-surface-muted disabled:text-ink-faint',
+  danger: 'bg-danger text-on-danger hover:bg-danger-hover disabled:opacity-50',
+  ghost: 'text-ink-soft hover:bg-surface-muted disabled:text-ink-faint',
 }
 
 const SIZES: Record<Size, string> = {
-  sm: 'px-2.5 py-1 text-sm',
-  md: 'px-4 py-2 text-sm',
+  sm: 'px-3 py-1.5 text-sm',
+  md: 'px-4.5 py-2.5 text-sm',
 }
 
 export interface ButtonProps extends ComponentProps<'button'> {
@@ -38,7 +38,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,color,box-shadow,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100',
         VARIANTS[variant],
         SIZES[size],
         className,

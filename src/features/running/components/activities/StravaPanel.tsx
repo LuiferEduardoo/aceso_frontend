@@ -18,7 +18,7 @@ export function StravaPanel() {
   return (
     <Card title="Strava">
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-ink-muted">
           Al conectar se abre la página de autorización de Strava. Tras aprobarla, el servidor muestra una breve confirmación
           en JSON en lugar de volver aquí: regresa a esta pestaña y ejecuta una sincronización.
         </p>

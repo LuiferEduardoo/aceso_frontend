@@ -7,7 +7,7 @@ export function ActivityDetailContainer({ activityId }: { activityId: number }) 
   const activity = useActivity(activityId)
   return (
     <div className="flex flex-col gap-3">
-      <Link to="/running/activities" className="text-sm text-emerald-700 underline">
+      <Link to="/running/activities" className="text-sm text-brand-ink underline">
         ← Actividades
       </Link>
       <QueryBoundary query={activity}>

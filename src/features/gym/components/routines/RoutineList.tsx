@@ -11,14 +11,14 @@ interface RoutineListProps {
 
 export function RoutineList({ routines, exerciseNames, onApply, onDelete }: RoutineListProps) {
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
+    <ul className="stagger grid gap-3 md:grid-cols-2">
       {routines.map((routine) => (
-        <li key={routine.id} className="flex flex-col gap-2 rounded-md border border-slate-200 p-3 dark:border-slate-700">
+        <li key={routine.id} className="hover-lift flex flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4">
           <div>
             <p className="font-medium">{routine.name}</p>
-            {routine.description && <p className="text-sm text-slate-500">{routine.description}</p>}
+            {routine.description && <p className="text-sm text-ink-muted">{routine.description}</p>}
           </div>
-          <ol className="list-decimal pl-5 text-sm text-slate-600 dark:text-slate-300">
+          <ol className="list-decimal pl-5 text-sm text-ink-soft">
             {[...routine.exercises]
               .sort((a, b) => a.position - b.position)
               .map((item) => (
@@ -35,7 +35,7 @@ export function RoutineList({ routines, exerciseNames, onApply, onDelete }: Rout
             </Button>
             <Link
               to={`/gym/routines/${routine.id}`}
-              className="rounded-md border border-slate-300 px-2.5 py-1 text-sm dark:border-slate-600"
+              className="inline-flex items-center rounded-xl border border-line-strong bg-surface-raised px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted"
             >
               Editar
             </Link>

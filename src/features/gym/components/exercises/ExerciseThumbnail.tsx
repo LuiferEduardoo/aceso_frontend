@@ -10,11 +10,11 @@ export function ExerciseThumbnail({ exercise, size = 48 }: { exercise: Exercise;
     return (
       <div
         style={style}
-        className="flex shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs text-slate-400 dark:bg-slate-800"
+        className="flex shrink-0 items-center justify-center rounded-xl bg-surface-muted text-xs text-ink-faint"
       >
         {exercise.name.charAt(0).toUpperCase()}
       </div>
     )
   }
-  return <BlobImage blob={photo.data} alt={`Foto de ${exercise.name}`} style={style} className="shrink-0 rounded-md object-cover" />
+  return <BlobImage blob={photo.data} alt={`Foto de ${exercise.name}`} style={style} className="shrink-0 rounded-xl object-cover" />
 }

@@ -45,11 +45,11 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <Link to="/gym/sessions" className="text-sm text-emerald-700 underline">
+              <Link to="/gym/sessions" className="text-sm text-brand-ink underline">
                 ← Calendario
               </Link>
               <h1 className="text-2xl font-semibold">Sesión del {formatDate(data.scheduled_date)}</h1>
-              <div className="mt-1 flex flex-wrap gap-2 text-sm text-slate-500">
+              <div className="mt-1 flex flex-wrap gap-2 text-sm text-ink-muted">
                 <Badge tone={data.status === 'completed' ? 'success' : data.status === 'skipped' ? 'warning' : 'info'}>
                   {SESSION_STATUS_LABELS[data.status]}
                 </Badge>

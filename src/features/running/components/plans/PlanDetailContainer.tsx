@@ -49,11 +49,11 @@ export function PlanDetailContainer({ planId }: { planId: number }) {
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <Link to="/running/plans" className="text-sm text-emerald-700 underline">
+              <Link to="/running/plans" className="text-sm text-brand-ink underline">
                 ← Planes
               </Link>
               <h2 className="text-xl font-semibold">{data.name}</h2>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-muted">
                 {formatDate(data.start_date)} → {formatDate(data.end_date)}
               </p>
               {data.goal && <p className="mt-1 text-sm">{data.goal}</p>}

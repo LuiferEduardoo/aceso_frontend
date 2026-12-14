@@ -10,7 +10,7 @@ interface ExerciseListProps {
 
 export function ExerciseList({ exercises, onEdit, onDelete }: ExerciseListProps) {
   return (
-    <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+    <ul className="stagger divide-y divide-line">
       {exercises.map((exercise) => (
         <li key={exercise.id} className="flex flex-wrap items-center gap-3 py-3">
           <ExerciseThumbnail exercise={exercise} />
@@ -22,11 +22,11 @@ export function ExerciseList({ exercises, onEdit, onDelete }: ExerciseListProps)
               <Badge tone="success">{EXERCISE_TYPE_LABELS[exercise.exercise_type]}</Badge>
             </div>
             {exercise.secondary_muscles.length > 0 && (
-              <p className="mt-1 truncate text-sm text-slate-500">
+              <p className="mt-1 truncate text-sm text-ink-muted">
                 Secundarios: {exercise.secondary_muscles.map((muscle) => MUSCLE_GROUP_LABELS[muscle]).join(', ')}
               </p>
             )}
-            {exercise.instructions && <p className="truncate text-sm text-slate-500">{exercise.instructions}</p>}
+            {exercise.instructions && <p className="truncate text-sm text-ink-muted">{exercise.instructions}</p>}
           </div>
           <div className="flex gap-1">
             <Button size="sm" variant="secondary" onClick={() => onEdit(exercise)}>

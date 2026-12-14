@@ -47,10 +47,10 @@ export function IngestPanel() {
   return (
     <Card title="Importar JSON">
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-ink-muted">
           Sube un archivo con esta forma: <code>{'{ "source": "manual", "daily_summaries": [], "samples": [], "sleep_sessions": [] }'}</code>.
         </p>
-        <label className="w-fit cursor-pointer rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800">
+        <label className="w-fit cursor-pointer rounded-xl border border-line-strong bg-surface-raised px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-surface-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
           Elegir archivo JSON
           <input type="file" accept="application/json,.json" className="sr-only" onChange={onFile} />
         </label>

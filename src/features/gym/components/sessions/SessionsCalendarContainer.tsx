@@ -10,9 +10,9 @@ import { useCreateSession, useSessionsInRange } from '../../hooks/useSessions'
 import { NewSessionForm } from './NewSessionForm'
 
 const STATUS_STYLES: Record<WorkoutSession['status'], string> = {
-  planned: 'bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-100',
-  completed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
-  skipped: 'bg-amber-100 text-amber-800 line-through dark:bg-amber-900 dark:text-amber-100',
+  planned: 'bg-info-soft text-info-ink',
+  completed: 'bg-brand-soft text-brand-ink',
+  skipped: 'bg-warning-soft text-warning-ink line-through',
 }
 
 export function SessionsCalendarContainer() {
@@ -63,7 +63,7 @@ export function SessionsCalendarContainer() {
             <Link
               key={session.id}
               to={`/gym/sessions/${session.id}`}
-              className={cn('truncate rounded px-1.5 py-0.5 text-xs', STATUS_STYLES[session.status])}
+              className={cn('truncate rounded-lg px-1.5 py-0.5 text-xs', STATUS_STYLES[session.status])}
             >
               {session.routine_id ? 'Rutina' : 'Entreno'} · {session.exercises.length} ej.
             </Link>

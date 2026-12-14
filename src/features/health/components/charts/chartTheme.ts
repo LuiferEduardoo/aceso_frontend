@@ -10,5 +10,11 @@ export const axisProps = {
 export const gridProps = { stroke: 'var(--chart-grid)', strokeDasharray: '3 3', vertical: false } as const
 
 export const tooltipStyle = {
-  contentStyle: { borderRadius: 6, fontSize: 12, color: '#0f172a' },
+  contentStyle: {
+    borderRadius: 12,
+    fontSize: 12,
+    color: 'var(--color-ink)',
+    background: 'var(--chart-surface)',
+    border: '1px solid var(--chart-grid)',
+  },
 } as const

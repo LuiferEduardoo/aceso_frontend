@@ -45,7 +45,7 @@ export function RoutineForm(props: RoutineFormProps) {
         {fields.map((field, index) => {
           const rowErrors = errors.exercises?.[index]
           return (
-            <div key={field.id} className="rounded-md border border-slate-200 p-3 dark:border-slate-700">
+            <div key={field.id} className="rounded-2xl border border-line bg-surface-raised p-4">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-sm font-medium">#{index + 1}</span>
                 <div className="flex gap-1">
@@ -90,7 +90,7 @@ export function RoutineForm(props: RoutineFormProps) {
         <Button variant="secondary" className="self-start" onClick={() => append({ ...emptyRoutineExercise })} disabled={exerciseOptions.length === 0}>
           Añadir ejercicio
         </Button>
-        {exerciseOptions.length === 0 && <p className="text-sm text-slate-500">Crea ejercicios primero para añadirlos aquí.</p>}
+        {exerciseOptions.length === 0 && <p className="text-sm text-ink-muted">Crea ejercicios primero para añadirlos aquí.</p>}
       </fieldset>
 
       <ErrorMessage error={error} />

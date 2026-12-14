@@ -37,6 +37,8 @@ describe('health dashboard', () => {
     expect(within(table).getByText('9876')).toBeInTheDocument()
     expect(within(table).getAllByText('8.20 km')).toHaveLength(2)
     expect(screen.getByText('No hay sesiones de sueño en este rango')).toBeInTheDocument()
+    // Garmin settings live under /settings now, not on the health summary.
+    expect(screen.queryByRole('form', { name: 'Conectar Garmin' })).not.toBeInTheDocument()
 
     expect(queries[0].get('from')).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(queries[0].get('to')).toMatch(/^\d{4}-\d{2}-\d{2}$/)

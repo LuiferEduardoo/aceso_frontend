@@ -26,7 +26,7 @@ export function RoutinesContainer() {
     <Card
       title="Rutinas"
       actions={
-        <Link to="/gym/routines/new" className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+        <Link to="/gym/routines/new" className="inline-flex items-center rounded-xl bg-brand px-4.5 py-2.5 text-sm font-semibold text-on-brand shadow-soft transition-colors hover:bg-brand-hover">
           Nueva rutina
         </Link>
       }

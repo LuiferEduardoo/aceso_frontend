@@ -45,7 +45,7 @@ export function DateRangePicker({ value, onChange, maxDays, submitLabel = 'Aplic
         {submitLabel}
       </Button>
       {error && (
-        <p role="alert" className="w-full text-xs text-red-600">
+        <p role="alert" className="w-full text-xs text-danger-ink">
           {error}
         </p>
       )}

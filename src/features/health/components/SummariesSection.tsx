@@ -38,7 +38,7 @@ function SummariesView({ summaries }: { summaries: DailySummary[] }) {
   if (summaries.length === 0) return <EmptyState title="No hay resúmenes diarios en este rango" />
   return (
     <div className="flex flex-col gap-4">
-      {source && <p className="text-xs text-slate-500">Los gráficos muestran el origen: {HEALTH_SOURCE_LABELS[source]}</p>}
+      {source && <p className="text-xs text-ink-muted">Los gráficos muestran el origen: {HEALTH_SOURCE_LABELS[source]}</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
           <h3 className="mb-1 text-sm font-medium">Pasos</h3>

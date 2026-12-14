@@ -18,10 +18,10 @@ export function DataTable<T>({ rows, columns, rowKey, caption }: DataTableProps<
     <div className="overflow-x-auto">
       <table className="w-full min-w-max text-left text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
-        <thead className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-700">
+        <thead className="border-b border-line text-xs uppercase tracking-wide text-ink-muted">
           <tr>
             {columns.map((column) => (
-              <th key={column.header} scope="col" className="px-2 py-2 font-medium">
+              <th key={column.header} scope="col" className="px-3 py-2.5 font-semibold">
                 {column.header}
               </th>
             ))}
@@ -29,9 +29,9 @@ export function DataTable<T>({ rows, columns, rowKey, caption }: DataTableProps<
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
+            <tr key={rowKey(row)} className="border-b border-line transition-colors last:border-0 hover:bg-surface-muted/60">
               {columns.map((column) => (
-                <td key={column.header} className={column.className ?? 'px-2 py-2'}>
+                <td key={column.header} className={column.className ?? 'px-3 py-2.5'}>
                   {column.cell(row)}
                 </td>
               ))}

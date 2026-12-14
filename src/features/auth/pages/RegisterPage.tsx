@@ -1,20 +1,24 @@
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
+import { AuthCard } from '../components/AuthCard'
 import { AuthForm } from '../components/AuthForm'
-import { AuthLayout } from '../components/AuthLayout'
 import { useRegister } from '../hooks/useAuthMutations'
+import { useEnterApp } from '../hooks/useEnterApp'
 
 export function RegisterPage() {
-  const navigate = useNavigate()
   const registration = useRegister()
+  const enterApp = useEnterApp()
 
   return (
-    <AuthLayout title="Crear cuenta" footer={<>¿Ya tienes cuenta? <Link className="text-emerald-700 underline" to="/login">Inicia sesión</Link></>}>
+    <AuthCard title="Crear cuenta" footer={<>¿Ya tienes cuenta? <Link className="underline underline-offset-2" to="/login">Inicia sesión</Link></>}>
       <AuthForm
         mode="register"
         pending={registration.isPending}
         error={registration.error}
-        onSubmit={(values) => registration.mutate(values, { onSuccess: () => navigate('/gym', { replace: true }) })}
+        onSubmit={(values) => {
+          if (registration.isPending || registration.isSuccess) return
+          registration.mutate(values, { onSuccess: ({ access_token }) => enterApp(access_token, '/gym') })
+        }}
       />
-    </AuthLayout>
+    </AuthCard>
   )
 }

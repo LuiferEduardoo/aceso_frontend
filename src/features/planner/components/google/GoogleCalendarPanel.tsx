@@ -22,7 +22,7 @@ function currentCalendarId(status: GoogleStatus | undefined, calendars: GoogleCa
 }
 
 /** Container: Google Calendar connect / calendar choice / sync / disconnect. */
-export function GoogleCalendarPanel() {
+export function GoogleCalendarPanel({ className }: { className?: string }) {
   const status = useGoogleStatus()
   const connected = status.data?.connected === true
   const calendars = useGoogleCalendars(connected)
@@ -42,17 +42,17 @@ export function GoogleCalendarPanel() {
   }
 
   return (
-    <Card title="Google Calendar">
+    <Card title="Google Calendar" className={className}>
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-slate-500">
-          Al conectar se abre la página de autorización de Google; tras aprobarla vuelves a esta agenda. Luego elige el
+        <p className="text-sm text-ink-muted">
+          Al conectar se abre la página de autorización de Google; tras aprobarla vuelves a esta página. Luego elige el
           calendario y ejecuta una sincronización.
         </p>
         {status.isPending && <Spinner />}
         <ErrorMessage error={status.error} />
         {status.data && !connected && (
           <>
-            <p className="text-sm text-slate-500">No hay una cuenta de Google conectada.</p>
+            <p className="text-sm text-ink-muted">No hay una cuenta de Google conectada.</p>
             <div>
               <Button loading={connect.isPending} onClick={() => connect.mutate()}>
                 Conectar Google Calendar
@@ -62,7 +62,7 @@ export function GoogleCalendarPanel() {
         )}
         {connected && (
           <>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-ink-soft">
               {status.data?.last_synced_at
                 ? `Última sincronización: ${formatDateTime(status.data.last_synced_at)}`
                 : 'Aún no se ha sincronizado.'}

@@ -13,7 +13,7 @@ const schema = z.object({
 })
 
 /** Container: Garmin Connect credentials and on-demand sync. */
-export function GarminPanel() {
+export function GarminPanel({ className }: { className?: string }) {
   const connect = useGarminConnect()
   const disconnect = useGarminDisconnect()
   const sync = useGarminSync()
@@ -26,7 +26,7 @@ export function GarminPanel() {
   } = useForm({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } })
 
   return (
-    <Card title="Garmin">
+    <Card title="Garmin" className={className}>
       <div className="flex flex-col gap-4">
         <form
           noValidate

@@ -8,7 +8,7 @@ export function NotFoundPage() {
         title="Página no encontrada"
         description="La página que buscas no existe."
         action={
-          <Link to="/" className="text-sm text-emerald-700 underline">
+          <Link to="/" className="text-sm text-brand-ink underline">
             Ir al inicio
           </Link>
         }

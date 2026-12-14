@@ -30,6 +30,14 @@ const iconProps = {
   className: 'size-6 shrink-0',
 } as const
 
+/** Gear icon for the app-level settings entry (profile menu). */
+export const settingsIcon = (
+  <svg {...iconProps}>
+    <circle cx="12" cy="12" r="3" />
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+  </svg>
+)
+
 const calendarIcon = (
   <svg {...iconProps}>
     <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -175,10 +183,11 @@ function isWithin(pathname: string, root: string): boolean {
   return pathname === root || pathname.startsWith(`${root}/`)
 }
 
-/** Section owning `pathname`; falls back to Gimnasio, where `/` redirects. */
-export function sectionForPath(pathname: string): NavSection {
-  return (
-    NAV_SECTIONS.find((section) => isWithin(pathname, section.root)) ??
-    NAV_SECTIONS.find((section) => section.id === 'gym')!
-  )
+/**
+ * Section owning `pathname`, or `undefined` for app-level pages outside every section
+ * (e.g. `/settings`). `/` maps to Gimnasio, where it redirects.
+ */
+export function sectionForPath(pathname: string): NavSection | undefined {
+  if (pathname === '/') return NAV_SECTIONS.find((section) => section.id === 'gym')
+  return NAV_SECTIONS.find((section) => isWithin(pathname, section.root))
 }

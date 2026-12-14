@@ -82,4 +82,63 @@ describe('tasks', () => {
     expect(await screen.findByText('No hay tareas')).toBeInTheDocument()
     await waitFor(() => expect(statusFilters).toContain('todo'))
   })
+
+  describe('celebration', () => {
+    const CELEBRATION = '¡Tarea completada!'
+
+    it('celebrates a successful completion with an accessible status toast', async () => {
+      let tasks: Task[] = [task]
+      server.use(
+        http.get(apiUrl('/planner/tasks'), () => HttpResponse.json(tasks)),
+        http.post(apiUrl('/planner/tasks/8/complete'), () => {
+          tasks = [{ ...task, status: 'done', completed_at: '2026-11-25T11:00:00Z' }]
+          return HttpResponse.json(tasks[0])
+        }),
+      )
+      const { user } = renderApp({ route: '/planner/tasks' })
+
+      await user.click(await screen.findByRole('button', { name: 'Completar' }))
+
+      const message = await screen.findByText(CELEBRATION)
+      const status = message.closest('[role="status"]')
+      expect(status).toHaveAttribute('aria-live', 'polite')
+      expect(await screen.findByRole('button', { name: 'Reabrir' })).toBeInTheDocument()
+    })
+
+    it('does not celebrate reopening a task', async () => {
+      const done: Task = { ...task, status: 'done', completed_at: '2026-11-25T11:00:00Z' }
+      let tasks: Task[] = [done]
+      let reopened = false
+      server.use(
+        http.get(apiUrl('/planner/tasks'), () => HttpResponse.json(tasks)),
+        http.post(apiUrl('/planner/tasks/8/reopen'), () => {
+          reopened = true
+          tasks = [task]
+          return HttpResponse.json(task)
+        }),
+      )
+      const { user } = renderApp({ route: '/planner/tasks' })
+
+      await user.click(await screen.findByRole('button', { name: 'Reabrir' }))
+
+      expect(await screen.findByRole('button', { name: 'Completar' })).toBeInTheDocument()
+      expect(reopened).toBe(true)
+      expect(screen.queryByText(CELEBRATION)).not.toBeInTheDocument()
+    })
+
+    it('does not celebrate when completing fails', async () => {
+      server.use(
+        http.get(apiUrl('/planner/tasks'), () => HttpResponse.json([task])),
+        http.post(apiUrl('/planner/tasks/8/complete'), () =>
+          HttpResponse.json({ detail: 'No se pudo completar' }, { status: 500 }),
+        ),
+      )
+      const { user } = renderApp({ route: '/planner/tasks' })
+
+      await user.click(await screen.findByRole('button', { name: 'Completar' }))
+
+      expect(await screen.findByRole('alert')).toBeInTheDocument()
+      expect(screen.queryByText(CELEBRATION)).not.toBeInTheDocument()
+    })
+  })
 })

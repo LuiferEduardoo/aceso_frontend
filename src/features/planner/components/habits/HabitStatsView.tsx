@@ -2,8 +2,8 @@ import { STREAK_UNIT_LABELS, type HabitStats } from '../../api/types'
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-slate-200 p-3 dark:border-slate-700">
-      <dt className="text-xs text-slate-500">{label}</dt>
+    <div className="flex flex-col gap-1 rounded-2xl border border-line bg-surface-raised p-4">
+      <dt className="text-xs text-ink-muted">{label}</dt>
       <dd className="text-xl font-semibold">{value}</dd>
     </div>
   )

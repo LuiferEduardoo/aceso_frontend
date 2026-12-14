@@ -110,7 +110,7 @@ export function ExerciseForm({ initial, pending, error, onSubmit, onCancel, chil
             field.onChange(checked ? [...field.value, muscle] : field.value.filter((m) => m !== muscle))
           return (
             <fieldset className="flex flex-col gap-1" aria-describedby={errors.secondary_muscles ? 'secondary-muscles-error' : undefined}>
-              <legend className="text-sm font-medium text-slate-700 dark:text-slate-200">Músculos secundarios</legend>
+              <legend className="text-sm font-medium text-ink-soft">Músculos secundarios</legend>
               <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
                 {secondaryOptions.map((muscle) => (
                   <Checkbox
@@ -122,7 +122,7 @@ export function ExerciseForm({ initial, pending, error, onSubmit, onCancel, chil
                 ))}
               </div>
               {errors.secondary_muscles && (
-                <p id="secondary-muscles-error" role="alert" className="text-xs text-red-600">
+                <p id="secondary-muscles-error" role="alert" className="text-xs text-danger-ink">
                   {errors.secondary_muscles.message}
                 </p>
               )}

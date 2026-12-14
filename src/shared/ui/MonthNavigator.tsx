@@ -15,7 +15,7 @@ export function MonthNavigator({ month, onPrevious, onNext, onToday }: MonthNavi
       <Button size="sm" variant="secondary" onClick={onPrevious} aria-label="Mes anterior">
         ←
       </Button>
-      <span className="min-w-36 text-center font-medium">{format(month, "MMMM 'de' yyyy", { locale: es })}</span>
+      <span className="min-w-36 text-center font-bold capitalize">{format(month, "MMMM 'de' yyyy", { locale: es })}</span>
       <Button size="sm" variant="secondary" onClick={onNext} aria-label="Mes siguiente">
         →
       </Button>

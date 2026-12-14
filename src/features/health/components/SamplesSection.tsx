@@ -51,7 +51,7 @@ export function SamplesSection({ source }: { source?: HealthSource }) {
           Aplicar
         </Button>
         {error && (
-          <p role="alert" className="w-full text-xs text-red-600">
+          <p role="alert" className="w-full text-xs text-danger-ink">
             {error}
           </p>
         )}

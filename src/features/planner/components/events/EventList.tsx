@@ -11,24 +11,24 @@ interface EventListProps {
 
 export function EventList({ events, onEdit, onDelete }: EventListProps) {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="stagger flex flex-col gap-2">
       {events.map((event) => {
         const linked = isLinkedEvent(event)
         return (
           <li
             key={event.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 p-3 dark:border-slate-700"
+            className="hover-lift flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface-raised p-4"
           >
             <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{event.title}</span>
                 <EventBadges event={event} />
               </div>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-muted">
                 {eventDateLabel(event)} · {eventTimeLabel(event)}
                 {event.location ? ` · ${event.location}` : ''}
               </p>
-              {linked && <p className="text-xs text-slate-500">Edita la tarea o el hábito al que pertenece.</p>}
+              {linked && <p className="text-xs text-ink-muted">Edita la tarea o el hábito al que pertenece.</p>}
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" disabled={linked} onClick={() => onEdit(event)}>

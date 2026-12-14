@@ -11,7 +11,8 @@ export function resolveApiBaseUrl(raw: string | undefined = import.meta.env.VITE
   return new URL(base, window.location.origin).toString().replace(/\/$/, '')
 }
 
-const PUBLIC_PATHS = ['/auth/login', '/auth/register']
+// Token-less endpoints: no bearer is sent and a 401 from them never ends the session.
+const PUBLIC_PATHS = ['/auth/login', '/auth/register', '/auth/password/forgot', '/auth/password/reset']
 
 function isPublicRequest(request: Request): boolean {
   const { pathname } = new URL(request.url)

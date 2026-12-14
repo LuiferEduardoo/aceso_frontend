@@ -24,16 +24,16 @@ function targets(run: PlannedRun): string {
 export function PlannedRunList({ runs, planNames, onEdit, onLink, onUnlink, onDelete }: PlannedRunListProps) {
   const sorted = [...runs].sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date))
   return (
-    <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+    <ul className="stagger divide-y divide-line">
       {sorted.map((run) => (
         <li key={run.id} className="flex flex-wrap items-center gap-3 py-2">
-          <div className="w-36 text-sm text-slate-500">{formatDate(run.scheduled_date)}</div>
+          <div className="w-36 text-sm text-ink-muted">{formatDate(run.scheduled_date)}</div>
           <Badge tone="info">{RUN_TYPE_LABELS[run.run_type]}</Badge>
           <div className="min-w-0 flex-1 text-sm">
             <p>{targets(run)}</p>
-            {run.description && <p className="text-slate-500">{run.description}</p>}
+            {run.description && <p className="text-ink-muted">{run.description}</p>}
             {planNames && (
-              <Link to={`/running/plans/${run.plan_id}`} className="text-xs text-emerald-700 underline">
+              <Link to={`/running/plans/${run.plan_id}`} className="text-xs text-brand-ink underline">
                 {planNames.get(run.plan_id) ?? `Plan #${run.plan_id}`}
               </Link>
             )}

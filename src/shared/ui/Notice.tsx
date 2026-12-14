@@ -2,21 +2,22 @@ import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
 
 const toneClass = {
-  success:
-    'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
-  error: 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200',
+  success: 'border-brand-line bg-brand-soft text-brand-ink',
+  warning: 'border-warning-ink/25 bg-warning-soft text-warning-ink',
+  error: 'border-danger-line bg-danger-soft text-danger-ink',
 } as const
 
 interface NoticeProps {
   children: ReactNode
   tone?: keyof typeof toneClass
+  className?: string
 }
 
-export function Notice({ children, tone = 'success' }: NoticeProps) {
+export function Notice({ children, tone = 'success', className }: NoticeProps) {
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={cn('rounded-md border px-3 py-2 text-sm', toneClass[tone])}
+      className={cn('rounded-xl border px-3.5 py-2.5 text-sm font-medium', toneClass[tone], className)}
     >
       {children}
     </div>

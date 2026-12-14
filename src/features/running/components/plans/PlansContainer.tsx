@@ -25,13 +25,13 @@ export function PlansContainer() {
           list.length === 0 ? (
             <EmptyState title="Aún no hay planes de entrenamiento" description="Crea un plan y programa sus carreras." />
           ) : (
-            <ul className="grid gap-3 md:grid-cols-2">
+            <ul className="stagger grid gap-3 md:grid-cols-2">
               {list.map((plan) => (
-                <li key={plan.id} className="flex flex-col gap-1 rounded-md border border-slate-200 p-3 dark:border-slate-700">
-                  <Link to={`/running/plans/${plan.id}`} className="font-medium text-emerald-700 hover:underline">
+                <li key={plan.id} className="hover-lift flex flex-col gap-1 rounded-2xl border border-line bg-surface-raised p-4">
+                  <Link to={`/running/plans/${plan.id}`} className="font-medium text-brand-ink hover:underline">
                     {plan.name}
                   </Link>
-                  {plan.goal && <p className="text-sm text-slate-500">{plan.goal}</p>}
+                  {plan.goal && <p className="text-sm text-ink-muted">{plan.goal}</p>}
                   <p className="text-sm">
                     {formatDate(plan.start_date)} → {formatDate(plan.end_date)} · {plan.runs.length} carreras
                   </p>

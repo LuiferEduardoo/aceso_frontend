@@ -22,15 +22,15 @@ export function ExercisePhotoPicker({ file, onChange }: ExercisePhotoPickerProps
   }
 
   return (
-    <div className="flex flex-col gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+    <div className="flex flex-col gap-2 border-t border-line pt-3">
       <p className="text-sm font-medium">Foto</p>
       {file ? (
-        <BlobImage blob={file} alt="Vista previa de la foto" className="max-h-48 w-fit rounded-md object-contain" />
+        <BlobImage blob={file} alt="Vista previa de la foto" className="max-h-48 w-fit rounded-xl object-contain" />
       ) : (
-        <p className="text-sm text-slate-500">Opcional. JPEG, PNG o WebP de hasta 5 MB.</p>
+        <p className="text-sm text-ink-muted">Opcional. JPEG, PNG o WebP de hasta 5 MB.</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <label className="cursor-pointer rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800">
+        <label className="cursor-pointer rounded-xl border border-line-strong bg-surface-raised px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-surface-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
           {file ? 'Cambiar foto' : 'Elegir foto'}
           <input type="file" accept={PHOTO_TYPES.join(',')} className="sr-only" onChange={onFile} />
         </label>
@@ -40,7 +40,7 @@ export function ExercisePhotoPicker({ file, onChange }: ExercisePhotoPickerProps
           </Button>
         )}
       </div>
-      {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-xs text-danger-ink">{error}</p>}
     </div>
   )
 }

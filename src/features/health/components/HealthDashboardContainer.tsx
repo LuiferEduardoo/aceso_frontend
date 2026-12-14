@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { lastDays } from '@/shared/lib/dates'
 import { DateRangePicker, Select } from '@/shared/ui'
 import { HEALTH_SOURCE_LABELS, HEALTH_SOURCES, MAX_DAILY_RANGE_DAYS, type HealthSource } from '../api/types'
-import { GarminPanel } from './GarminPanel'
 import { IngestPanel } from './IngestPanel'
 import { SamplesSection } from './SamplesSection'
 import { SleepSection } from './SleepSection'
@@ -32,10 +31,7 @@ export function HealthDashboardContainer() {
       <SummariesSection range={range} source={sourceFilter} />
       <SleepSection range={range} source={sourceFilter} />
       <SamplesSection source={sourceFilter} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <GarminPanel />
-        <IngestPanel />
-      </div>
+      <IngestPanel />
     </div>
   )
 }

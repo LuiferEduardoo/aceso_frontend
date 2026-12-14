@@ -42,5 +42,11 @@ export function GoogleOAuthReturnNotice() {
   }, [searchParams, setSearchParams])
 
   if (!result) return null
-  return result.ok ? <Notice>Google Calendar conectado</Notice> : <Notice tone="error">{result.message}</Notice>
+  return result.ok ? (
+    <Notice className="slide-in">Google Calendar conectado</Notice>
+  ) : (
+    <Notice tone="error" className="slide-in">
+      {result.message}
+    </Notice>
+  )
 }

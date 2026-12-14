@@ -89,7 +89,7 @@ export function TaskForm({ initial, pending, error, onSubmit, onCancel }: TaskFo
         <Input label="Fecha límite" type="date" error={errors.due_date?.message} {...register('due_date')} />
       </div>
       <fieldset className="grid grid-cols-2 gap-2">
-        <legend className="col-span-2 mb-1 text-sm font-medium text-slate-700 dark:text-slate-200">
+        <legend className="col-span-2 mb-1 text-sm font-medium text-ink-soft">
           Programar en el calendario (opcional)
         </legend>
         <Input label="Inicio" type="datetime-local" error={errors.scheduled_start?.message} {...register('scheduled_start')} />

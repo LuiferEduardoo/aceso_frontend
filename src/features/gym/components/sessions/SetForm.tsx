@@ -38,9 +38,9 @@ export function SetForm({ initial, pending, error, onSubmit, onCancel }: SetForm
       <Input label="Notas" {...register('notes')} />
       <Checkbox label="Completada" {...register('completed')} />
 
-      <fieldset className="flex flex-col gap-2 rounded-md border border-slate-200 p-3 dark:border-slate-700">
+      <fieldset className="flex flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4">
         <legend className="px-1 text-sm font-semibold">Intervalos</legend>
-        {intervals.fields.length === 0 && <p className="text-sm text-slate-500">Sin intervalos.</p>}
+        {intervals.fields.length === 0 && <p className="text-sm text-ink-muted">Sin intervalos.</p>}
         {intervals.fields.map((field, index) => {
           const rowErrors = errors.intervals?.[index]
           return (

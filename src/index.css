@@ -1,38 +1,160 @@
 @import 'tailwindcss';
 
+/*
+ * "Warm wellness" design tokens.
+ * Semantic colors flip with the OS theme (see the dark override below), so components
+ * use `bg-surface`, `text-ink`, `bg-brand`... and rarely need a `dark:` variant.
+ * Every text/background pairing is chosen to meet WCAG AA in both themes.
+ */
+@theme {
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Surfaces: cream page, warm off-white cards, tinted fills for hover/wells. */
+  --color-surface: #faf6ef;
+  --color-surface-raised: #fffdf9;
+  --color-surface-muted: #f3ede3;
+  --color-surface-strong: #e9e1d4;
+
+  /* Borders */
+  --color-line: #e7dfd2;
+  --color-line-strong: #cdbfaa;
+
+  /* Text */
+  --color-ink: #2a2520;
+  --color-ink-soft: #4d443b;
+  --color-ink-muted: #6b6156;
+  --color-ink-faint: #8f8478;
+
+  /* Brand: soft sage green. */
+  --color-brand: #3f7454;
+  --color-brand-hover: #335f45;
+  --color-brand-ink: #36664a;
+  --color-brand-soft: #e6efe5;
+  --color-brand-line: #c4d8c6;
+  --color-on-brand: #ffffff;
+  --color-ring: #4f8a65;
+
+  /* Accent: coral, for highlights and celebration. */
+  --color-accent: #e5735a;
+  --color-accent-ink: #a8442d;
+  --color-accent-soft: #fde8e1;
+
+  /* Status */
+  --color-danger: #c0392b;
+  --color-danger-hover: #a3301f;
+  --color-on-danger: #ffffff;
+  --color-danger-ink: #b0321f;
+  --color-danger-soft: #fdecea;
+  --color-danger-line: #f3c6bd;
+  --color-warning-ink: #7f520a;
+  --color-warning-soft: #fbf0d9;
+  --color-info-ink: #2b5a78;
+  --color-info-soft: #e3eef5;
+
+  /* Warm, diffuse elevation. */
+  --shadow-soft: 0 1px 2px 0 rgb(64 46 28 / 0.05), 0 4px 16px -4px rgb(64 46 28 / 0.1);
+  --shadow-lift: 0 2px 4px 0 rgb(64 46 28 / 0.06), 0 16px 40px -12px rgb(64 46 28 / 0.22);
+
+  --animate-check-pop: check-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-toast-in: toast-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark theme: warm deep neutrals (not cold blue-grays). Same token names, new values. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: #191613;
+    --color-surface-raised: #231f1b;
+    --color-surface-muted: #2d2823;
+    --color-surface-strong: #39332d;
+
+    --color-line: #37312b;
+    --color-line-strong: #4f463d;
+
+    --color-ink: #f3ede4;
+    --color-ink-soft: #dcd3c7;
+    --color-ink-muted: #ab9f91;
+    --color-ink-faint: #7d7266;
+
+    --color-brand: #8cbf9c;
+    --color-brand-hover: #a3cfb0;
+    --color-brand-ink: #9fcfad;
+    --color-brand-soft: #233328;
+    --color-brand-line: #36513f;
+    --color-on-brand: #142019;
+    --color-ring: #8cbf9c;
+
+    --color-accent: #f08a70;
+    --color-accent-ink: #f6a58f;
+    --color-accent-soft: #3e2520;
+
+    --color-danger: #e8806c;
+    --color-danger-hover: #f09a89;
+    --color-on-danger: #1f0f0b;
+    --color-danger-ink: #f4a597;
+    --color-danger-soft: #3a1f1a;
+    --color-danger-line: #5c2f27;
+    --color-warning-ink: #f1cd85;
+    --color-warning-soft: #3a2d15;
+    --color-info-ink: #a8cde4;
+    --color-info-soft: #1c2d38;
+  }
+}
+
 :root {
   color-scheme: light dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-body {
-  margin: 0;
+@layer base {
+  body {
+    margin: 0;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* One brand-colored focus ring with offset for every interactive element. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
 }
 
-/* Chart roles (reference data-viz palette); dark values are stepped for the dark surface. */
+/* Chart roles; dark values are stepped for the dark surface. */
 :root {
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --series-4: #eda100;
-  --chart-grid: #e2e8f0;
-  --chart-axis: #64748b;
-  --chart-surface: #ffffff;
+  --series-1: #4a8a63;
+  --series-2: #df6a4f;
+  --series-3: #3f7fae;
+  --series-4: #c38a12;
+  --chart-grid: #e7dfd2;
+  --chart-axis: #6b6156;
+  --chart-surface: #fffdf9;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --series-3: #199e70;
-    --series-4: #c98500;
-    --chart-grid: #334155;
-    --chart-axis: #94a3b8;
-    --chart-surface: #0f172a;
+    --series-1: #7fbf95;
+    --series-2: #f08a70;
+    --series-3: #74acd8;
+    --series-4: #e0b04a;
+    --chart-grid: #37312b;
+    --chart-axis: #ab9f91;
+    --chart-surface: #231f1b;
   }
 }
 
-/* Modal: slide up as a sheet on mobile, fade + scale from `sm:`; backdrop fades in. */
+/* Completed-task check: a small springy pop. */
+@keyframes check-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* Celebration toast: rises in from below. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+}
+
+/* Modal: slide up as a sheet on mobile, fade + scale from `sm:`; backdrop fades in and blurs. */
 @keyframes modal-sheet-in {
   from { transform: translateY(100%); }
 }
@@ -40,34 +162,35 @@ body {
   to { transform: translateY(100%); }
 }
 @keyframes modal-pop-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
 }
 @keyframes modal-pop-out {
-  to { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 0; transform: translateY(6px) scale(0.97); }
 }
 @keyframes modal-fade-in {
-  from { opacity: 0; }
+  from { opacity: 0; backdrop-filter: blur(0); }
 }
 @keyframes modal-fade-out {
-  to { opacity: 0; }
+  to { opacity: 0; backdrop-filter: blur(0); }
 }
 
+/* Keep in sync with CLOSE_ANIMATION_MS in Modal.tsx (exit must finish before `close()`). */
 .modal[open] {
-  animation: modal-sheet-in 240ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: modal-sheet-in 280ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 .modal[open]::backdrop {
-  animation: modal-fade-in 200ms ease-out;
+  animation: modal-fade-in 240ms ease-out;
 }
 .modal[data-closing] {
-  animation: modal-sheet-out 180ms ease-in forwards;
+  animation: modal-sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 .modal[data-closing]::backdrop {
-  animation: modal-fade-out 180ms ease-in forwards;
+  animation: modal-fade-out 200ms ease-in forwards;
 }
 
 @media (min-width: 40rem) {
   .modal[open] {
-    animation: modal-pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: modal-pop-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .modal[data-closing] {
     animation: modal-pop-out 180ms ease-in forwards;
@@ -80,5 +203,376 @@ body {
   .modal[data-closing],
   .modal[data-closing]::backdrop {
     animation: none;
+  }
+}
+
+/*
+ * App-wide motion. Everything lives behind `prefers-reduced-motion: no-preference`,
+ * so reduced-motion users get the static UI. Entrance animations use `backwards`
+ * fill: once finished they stop applying, so no transform lingers (a lingering
+ * transform would create a containing block for fixed/sticky descendants).
+ */
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes slide-in-down {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Route change: the shell keys the content wrapper on the pathname. */
+  .page-enter {
+    animation: fade-up 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /* Inline alerts/notices that appear after a page loads. */
+  .slide-in {
+    animation: slide-in-down 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /* Staggered list entrance; capped so long lists do not drag. */
+  .stagger > li {
+    animation: fade-up 280ms ease-out backwards;
+  }
+  .stagger > li:nth-child(2) { animation-delay: 35ms; }
+  .stagger > li:nth-child(3) { animation-delay: 70ms; }
+  .stagger > li:nth-child(4) { animation-delay: 105ms; }
+  .stagger > li:nth-child(5) { animation-delay: 140ms; }
+  .stagger > li:nth-child(6) { animation-delay: 175ms; }
+  .stagger > li:nth-child(n + 7) { animation-delay: 210ms; }
+
+  /* Card-like rows: a gentle lift on hover (keeps the color transitions rows already had). */
+  .hover-lift {
+    transition-property: transform, box-shadow, background-color, border-color, color;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/*
+ * Auth screens (login/register/forgot/reset). Static states live outside the motion guard so reduced-motion
+ * users still get them (each scene's final layout, copy and illustration); every keyframe
+ * animation and transition is behind it. The scene change runs on one 700ms timeline with the
+ * same ease as the panel glide in `AuthSceneTransition`.
+ */
+[data-auth-brand] {
+  --auth-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --hill-back: #a9caa9;
+  --hill-mid: #7fae86;
+  --hill-front: #5a8f68;
+}
+[data-auth-brand][data-scene='register'] {
+  --hill-back: #c8cf9e;
+  --hill-mid: #93b27f;
+  --hill-front: #6b9160;
+}
+[data-auth-brand]:is([data-scene='forgot'], [data-scene='reset']) {
+  --hill-back: #a7b9c6;
+  --hill-mid: #7f98a8;
+  --hill-front: #5f7d8c;
+}
+@media (prefers-color-scheme: dark) {
+  [data-auth-brand] {
+    --hill-back: #2f4a37;
+    --hill-mid: #3c5e45;
+    --hill-front: #4a7356;
+  }
+  [data-auth-brand][data-scene='register'] {
+    --hill-back: #3e4a33;
+    --hill-mid: #4b5e3e;
+    --hill-front: #5b7350;
+  }
+  [data-auth-brand]:is([data-scene='forgot'], [data-scene='reset']) {
+    --hill-back: #26354a;
+    --hill-mid: #2d4157;
+    --hill-front: #355068;
+  }
+}
+.auth-hill-back .auth-hill { fill: var(--hill-back); }
+.auth-hill-mid .auth-hill { fill: var(--hill-mid); }
+.auth-hill-front .auth-hill { fill: var(--hill-front); }
+
+.auth-sun,
+.auth-halo,
+.auth-sun-pos,
+.auth-hill-pos,
+.auth-hill,
+.auth-sprout,
+.auth-sprout-grow,
+.auth-sprout-new,
+.auth-leaf,
+.auth-bloom,
+.auth-bird,
+.auth-moon {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Sway from the bottom of the stem (x=30 of the -10..96 sprout box). */
+.auth-sprout,
+.auth-sprout-grow { transform-origin: 38% 100%; }
+.auth-sprout-new { transform-origin: 42% 100%; }
+/* Leaves unfold from where they meet the stem. */
+.auth-leaf-right { transform-origin: 0% 50%; }
+.auth-leaf-left { transform-origin: 100% 70%; }
+.auth-bloom { transform: scale(0); }
+.auth-sun-glow,
+.auth-sun-dawn { opacity: 0; }
+.auth-pollen { opacity: 0; pointer-events: none; }
+.auth-dawn { opacity: 0; }
+.auth-sprout-new { opacity: 0; transform: scale(0.2); }
+.auth-birds { opacity: 0; transform: translate(-24px, 10px); }
+.auth-night,
+.auth-moon,
+.auth-stars-layer { opacity: 0; }
+.auth-moon { transform: rotate(-24deg) scale(0.9); }
+
+[data-celebrate] .auth-bloom { transform: scale(1); }
+[data-celebrate] .auth-sun-glow { opacity: 0.55; }
+
+/* Register scene: sunrise. The sun sinks behind the hills and warms, the dawn wash comes in. */
+[data-scene='register'] .auth-sun-pos { transform: translate(-46px, 96px) scale(1.06); }
+[data-scene='register'] .auth-sun-dawn { opacity: 0.8; }
+[data-scene='register'] .auth-dawn { opacity: 0.6; }
+[data-scene='register'] .auth-hill-back { transform: translateX(-10px); }
+[data-scene='register'] .auth-hill-mid { transform: translateX(-22px); }
+[data-scene='register'] .auth-hill-front { transform: translateX(-36px); }
+[data-scene='register'] .auth-sprout-grow { transform: scale(1.18); }
+[data-scene='register'] .auth-sprout-new { opacity: 1; transform: none; }
+[data-scene='register'] .auth-pollen-layer { opacity: 0; }
+[data-scene='register'] .auth-birds { opacity: 1; transform: none; }
+
+/* Recovery scenes (forgot/reset): night. The sun cools into a crescent moon that floats up. */
+:is([data-scene='forgot'], [data-scene='reset']) .auth-sun-pos { transform: translate(-28px, -14px) scale(0.86); }
+:is([data-scene='forgot'], [data-scene='reset']) .auth-sun-day { opacity: 0; }
+:is([data-scene='forgot'], [data-scene='reset']) .auth-moon { opacity: 1; transform: none; }
+:is([data-scene='forgot'], [data-scene='reset']) .auth-night { opacity: 0.9; }
+:is([data-scene='forgot'], [data-scene='reset']) .auth-hill-back { transform: translateX(8px); }
+:is([data-scene='forgot'], [data-scene='reset']) .auth-hill-mid { transform: translateX(14px); }
+:is([data-scene='forgot'], [data-scene='reset']) .auth-hill-front { transform: translateX(22px); }
+:is([data-scene='forgot'], [data-scene='reset']) .auth-stars-layer { opacity: 1; }
+:is([data-scene='forgot'], [data-scene='reset']) .auth-pollen-layer { opacity: 0; }
+
+/* Frozen copy of the outgoing form during a scene change (AuthSceneTransition). */
+.auth-ghost,
+.auth-ghost * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Scene copy: both scenes share one grid cell; only the active one shows. */
+.auth-copy { grid-area: 1 / 1; }
+.auth-word { display: inline-block; }
+.auth-copy[data-active='false'] { visibility: hidden; }
+.auth-copy[data-active='false'] .auth-word { opacity: 0; transform: translateY(-0.4em); }
+
+@keyframes auth-sun-breathe {
+  50% { transform: scale(1.04); }
+}
+@keyframes auth-halo-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.16; }
+  50% { transform: scale(1.12); opacity: 0.3; }
+}
+@keyframes auth-hill-drift {
+  from { transform: translateX(calc(var(--drift) * -1)); }
+  to { transform: translateX(var(--drift)); }
+}
+@keyframes auth-sprout-sway {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+@keyframes auth-leaf-unfold {
+  from { transform: scale(0) rotate(-30deg); opacity: 0; }
+}
+@keyframes auth-pollen-float {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 0.75; }
+  80% { opacity: 0.5; }
+  100% { transform: translate(14px, -70px); opacity: 0; }
+}
+@keyframes auth-bird-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.45); }
+}
+@keyframes auth-birds-drift {
+  from { translate: 0 0; }
+  to { translate: 18px -6px; }
+}
+@keyframes auth-star-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes auth-word-in {
+  from { opacity: 0; transform: translateY(0.6em); }
+}
+@keyframes auth-swap-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+/* Two identical shakes: switching the name on every failed attempt restarts the animation. */
+@keyframes auth-shake-a {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-10px); }
+  30% { transform: translateX(9px); }
+  45% { transform: translateX(-7px); }
+  60% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+@keyframes auth-shake-b {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-10px); }
+  30% { transform: translateX(9px); }
+  45% { transform: translateX(-7px); }
+  60% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+@keyframes auth-card-out {
+  to { opacity: 0; transform: scale(0.94); }
+}
+@keyframes auth-success-in {
+  from { opacity: 0.6; transform: scale(0.92); }
+}
+@keyframes auth-draw-in {
+  from { stroke-dashoffset: 1; }
+}
+/* Same pop twice so alternating names restart it on every toggle. */
+@keyframes eye-pop-a {
+  0% { transform: scale(0.75); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes eye-pop-b {
+  0% { transform: scale(0.75); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Ambient illustration loops: slow and calm, transform/opacity only. */
+  .auth-sun { animation: auth-sun-breathe 8s ease-in-out infinite; }
+  .auth-halo { animation: auth-halo-pulse 8s ease-in-out infinite; }
+  .auth-hill { animation: auth-hill-drift ease-in-out infinite alternate; }
+  .auth-hill-back .auth-hill { --drift: 6px; animation-duration: 12s; }
+  .auth-hill-mid .auth-hill { --drift: 11px; animation-duration: 9s; }
+  .auth-hill-front .auth-hill { --drift: 16px; animation-duration: 7s; }
+  .auth-sprout { animation: auth-sprout-sway 6s ease-in-out infinite alternate; }
+  .auth-leaf { animation: auth-leaf-unfold 900ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+  .auth-leaf-right { animation-delay: 250ms; }
+  .auth-leaf-left { animation-delay: 500ms; }
+  .auth-pollen { animation: auth-pollen-float 10s ease-in-out infinite; }
+  .auth-bird { animation: auth-bird-flap 520ms ease-in-out infinite alternate; }
+  .auth-birds > g { animation: auth-birds-drift 7s ease-in-out infinite alternate; }
+  .auth-star { animation: auth-star-twinkle 3.6s ease-in-out infinite; }
+
+  /*
+   * Scene change (login <-> register), one 700ms timeline:
+   *   0-700   sun, hills (position + palette), dawn wash
+   *   100-700 sprout grows; 280-700 second sprout pops up; 200-700 birds glide in
+   *   0-260   pollen fades away (birds and pollen never overlap for long)
+   * Leaving register runs the same properties back without the entry delays.
+   */
+  .auth-sun-pos,
+  .auth-hill-pos,
+  .auth-dawn,
+  .auth-sun-dawn { transition: transform 700ms var(--auth-ease), opacity 700ms var(--auth-ease); }
+  .auth-hill { transition: fill 700ms var(--auth-ease); }
+  .auth-sprout-grow { transition: transform 600ms var(--auth-ease); }
+  .auth-sprout-new { transition: transform 320ms var(--auth-ease), opacity 220ms ease-in; }
+  .auth-birds { transition: transform 360ms var(--auth-ease), opacity 260ms ease-in; }
+  .auth-pollen-layer { transition: opacity 500ms ease-out 200ms; }
+  [data-scene='register'] .auth-sprout-grow { transition-delay: 100ms; }
+  [data-scene='register'] .auth-sprout-new { transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 280ms, opacity 240ms ease-out 280ms; }
+  [data-scene='register'] .auth-birds { transition: transform 500ms var(--auth-ease) 200ms, opacity 500ms ease-out 200ms; }
+  [data-scene='register'] .auth-pollen-layer { transition: opacity 260ms ease-in; }
+  /*
+   * Night (forgot/reset), same 700ms timeline: 0-700 wash, hills and the sun's cooling into the
+   * moon (the sun fades out early, the moon turns in late); stars come out from 300ms. Leaving
+   * runs back without the delays.
+   */
+  .auth-night,
+  .auth-sun-day { transition: opacity 700ms var(--auth-ease); }
+  .auth-moon { transition: transform 700ms var(--auth-ease), opacity 420ms ease-in; }
+  .auth-stars-layer { transition: opacity 260ms ease-in; }
+  :is([data-scene='forgot'], [data-scene='reset']) .auth-sun-day { transition: opacity 420ms ease-out; }
+  :is([data-scene='forgot'], [data-scene='reset']) .auth-moon { transition: transform 700ms var(--auth-ease), opacity 480ms ease-out 220ms; }
+  :is([data-scene='forgot'], [data-scene='reset']) .auth-stars-layer { transition: opacity 600ms ease-out 300ms; }
+  :is([data-scene='forgot'], [data-scene='reset']) .auth-pollen-layer { transition: opacity 260ms ease-in; }
+
+  /*
+   * Copy: outgoing words slide up and fade (0-260ms, 30ms stagger); incoming words rise from
+   * below (from 220ms, 45ms stagger, 360ms each), then the subtitle. Visibility flips after the
+   * fade so the hidden copy is never selectable.
+   */
+  .auth-copy[data-active='false'] {
+    transition: visibility 0s linear 320ms;
+  }
+  .auth-copy[data-active='false'] .auth-word {
+    transition: opacity 200ms ease-in, transform 260ms cubic-bezier(0.4, 0, 1, 1);
+    transition-delay: calc(min(var(--i, 0), 6) * 30ms);
+  }
+  .auth-copy[data-active='true'] .auth-word {
+    animation: auth-word-in 360ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(220ms + var(--i, 0) * 45ms);
+  }
+
+  /* Successful login: the sun rises and brightens, the sprout blooms (fits LOGIN_SUCCESS_MS). */
+  .auth-sun-glow { transition: opacity 500ms ease-out; }
+  .auth-bloom { transition: transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms; }
+  [data-celebrate] .auth-sun-pos {
+    transform: translateY(-18px) scale(1.06);
+    transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* First paint only (the scene change itself is driven by AuthSceneTransition). */
+  .auth-swap { animation: auth-swap-in 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+  /* Any card that flags a rejected submit (auth cards, the settings password card). */
+  [data-shake-phase='a'] { animation: auth-shake-a 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+  [data-shake-phase='b'] { animation: auth-shake-b 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+  .auth-card[data-phase='success'] { animation: auth-card-out 260ms ease-in 300ms forwards; }
+
+  .auth-success { animation: auth-success-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .auth-check-ring { animation: check-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1); transform-box: fill-box; transform-origin: center; }
+  .auth-check-tick { animation: auth-draw-in 320ms ease-out 140ms backwards; }
+
+  .eye-slash { transition: stroke-dashoffset 260ms ease-out; }
+  .eye-icon[data-pop='a'] { animation: eye-pop-a 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .eye-icon[data-pop='b'] { animation: eye-pop-b 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+}
+
+/*
+ * Sign-in splash (SplashProvider). Its enter/exit morphs run through the Web Animations API
+ * and only with full motion; CSS here adds the leaf draw-in, the breathing tile and the
+ * shimmer, all motion-guarded.
+ */
+[data-draw] .brand-leaf,
+[data-draw] .brand-vein { stroke-dasharray: 1; }
+@keyframes splash-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+@keyframes splash-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-draw] .brand-leaf { animation: auth-draw-in 520ms ease-out 160ms backwards; }
+  [data-draw] .brand-vein { animation: auth-draw-in 360ms ease-out 520ms backwards; }
+  .splash:is([data-phase='covering'], [data-phase='covered']) .splash-logo {
+    animation: splash-breathe 1.6s ease-in-out 620ms infinite;
+  }
+  .splash-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    border-radius: inherit;
+    background: var(--color-brand);
+    animation: splash-shimmer 1.1s ease-in-out infinite;
   }
 }

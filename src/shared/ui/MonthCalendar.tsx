@@ -21,9 +21,9 @@ const defaultDayLabel = (day: Date) => format(day, "EEEE d 'de' MMMM", { locale:
 export function MonthCalendar({ month, days, renderDay, onDayClick, dayLabel = defaultDayLabel }: MonthCalendarProps) {
   return (
     <div className="overflow-x-auto">
-      <div className="grid min-w-[42rem] grid-cols-7 gap-px rounded-md bg-slate-200 dark:bg-slate-700">
+      <div className="grid min-w-[42rem] grid-cols-7 gap-px overflow-hidden rounded-2xl border border-line bg-line">
         {WEEKDAYS.map((day) => (
-          <div key={day} className="bg-slate-50 px-2 py-1 text-xs font-medium text-slate-500 dark:bg-slate-900">
+          <div key={day} className="bg-surface-muted px-2 py-2 text-xs font-bold uppercase tracking-wide text-ink-muted">
             {day}
           </div>
         ))}
@@ -33,8 +33,8 @@ export function MonthCalendar({ month, days, renderDay, onDayClick, dayLabel = d
             <div
               key={iso}
               className={cn(
-                'min-h-24 bg-white p-1.5 dark:bg-slate-900',
-                !isSameMonth(day, month) && 'bg-slate-50 text-slate-400 dark:bg-slate-950',
+                'min-h-24 p-1.5',
+                isSameMonth(day, month) ? 'bg-surface-raised' : 'bg-surface text-ink-faint',
               )}
             >
               <button
@@ -42,8 +42,8 @@ export function MonthCalendar({ month, days, renderDay, onDayClick, dayLabel = d
                 onClick={() => onDayClick?.(iso)}
                 aria-label={dayLabel(day)}
                 className={cn(
-                  'mb-1 rounded px-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800',
-                  isToday(day) && 'bg-emerald-600 font-semibold text-white hover:bg-emerald-700',
+                  'mb-1 flex size-6 items-center justify-center rounded-full text-xs font-semibold transition-colors',
+                  isToday(day) ? 'bg-brand text-on-brand hover:bg-brand-hover' : 'hover:bg-surface-muted',
                 )}
               >
                 {format(day, 'd')}

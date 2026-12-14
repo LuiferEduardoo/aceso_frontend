@@ -8,7 +8,7 @@ const COLUMNS: Column<Activity>[] = [
   {
     header: 'Nombre',
     cell: (a) => (
-      <Link to={`/running/activities/${a.id}`} className="text-emerald-700 hover:underline">
+      <Link to={`/running/activities/${a.id}`} className="text-brand-ink hover:underline">
         {a.name ?? a.sport_type}
       </Link>
     ),

@@ -24,9 +24,9 @@ export function SessionExerciseCard({ item, name, onAddSet, onEditSet, onDeleteS
         </>
       }
     >
-      {item.notes && <p className="mb-2 text-sm text-slate-500">{item.notes}</p>}
+      {item.notes && <p className="mb-2 text-sm text-ink-muted">{item.notes}</p>}
       {item.sets.length === 0 ? (
-        <p className="text-sm text-slate-500">Aún no hay series registradas.</p>
+        <p className="text-sm text-ink-muted">Aún no hay series registradas.</p>
       ) : (
         <SetTable sets={item.sets} onEdit={onEditSet} onDelete={onDeleteSet} />
       )}

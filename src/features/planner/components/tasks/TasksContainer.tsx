@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Card, EmptyState, ErrorMessage, Modal, QueryBoundary, Select } from '@/shared/ui'
+import { Button, Card, EmptyState, ErrorMessage, Modal, QueryBoundary, Select, useCelebrate } from '@/shared/ui'
 import { TASK_STATUSES, TASK_STATUS_LABELS, type Task, type TaskCreate, type TaskStatus } from '../../api/types'
 import { useCompleteTask, useCreateTask, useDeleteTask, useTasks, useUpdateTask } from '../../hooks/useTasks'
 import { TaskForm } from './TaskForm'
@@ -16,6 +16,8 @@ export function TasksContainer() {
   const update = useUpdateTask()
   const remove = useDeleteTask()
   const complete = useCompleteTask()
+  const celebrate = useCelebrate()
+  const [justCompletedId, setJustCompletedId] = useState<number | null>(null)
   const [editing, setEditing] = useState<Editing>(null)
 
   const mutation = editing?.mode === 'edit' ? update : create
@@ -24,6 +26,18 @@ export function TasksContainer() {
     create.reset()
     update.reset()
   }
+  const toggleDone = (task: Task, done: boolean) =>
+    complete.mutate(
+      { id: task.id, done },
+      {
+        onSuccess: () => {
+          // Celebrate only a successful completion, never a reopen.
+          if (!done) return
+          setJustCompletedId(task.id)
+          celebrate({ title: '¡Tarea completada!', description: 'Un paso más. ¡Sigue así!' })
+        },
+      },
+    )
   const submit = (body: TaskCreate) => {
     if (editing?.mode === 'edit') update.mutate({ id: editing.task.id, body }, { onSuccess: close })
     else create.mutate(body, { onSuccess: close })
@@ -50,7 +64,8 @@ export function TasksContainer() {
               <TaskList
                 tasks={list}
                 busyId={complete.isPending ? (complete.variables?.id ?? null) : null}
-                onComplete={(task, done) => complete.mutate({ id: task.id, done })}
+                justCompletedId={justCompletedId}
+                onComplete={toggleDone}
                 onEdit={(task) => setEditing({ mode: 'edit', task })}
                 onDelete={(task) => remove.mutate(task.id)}
               />

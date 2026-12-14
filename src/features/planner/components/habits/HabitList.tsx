@@ -15,20 +15,20 @@ interface HabitListProps {
 
 export function HabitList({ habits, today, togglingId, onToggleToday, onEdit, onArchive, onDelete }: HabitListProps) {
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
+    <ul className="stagger grid gap-3 md:grid-cols-2">
       {habits.map((habit) => {
         const archived = habit.archived_at !== null
         const occurrence = today.get(habit.id)
         return (
-          <li key={habit.id} className="flex flex-col gap-2 rounded-md border border-slate-200 p-3 dark:border-slate-700">
+          <li key={habit.id} className="hover-lift flex flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <Link to={`/planner/habits/${habit.id}`} className="font-medium text-emerald-700 hover:underline">
+              <Link to={`/planner/habits/${habit.id}`} className="font-medium text-brand-ink hover:underline">
                 {habit.name}
               </Link>
               {archived && <Badge>Archivado</Badge>}
               {habit.sync_to_calendar && <Badge tone="info">Google</Badge>}
             </div>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-muted">
               {describeFrequency(habit)} · meta {habit.target_count}
               {habit.unit ? ` ${habit.unit}` : ''}
               {habit.time_of_day ? ` · ${habit.time_of_day.slice(0, 5)}` : ''}
@@ -42,7 +42,7 @@ export function HabitList({ habits, today, togglingId, onToggleToday, onEdit, on
                   onChange={(e) => onToggleToday(habit, e.target.checked)}
                 />
               ) : (
-                <p className="text-sm text-slate-500">No toca hoy</p>
+                <p className="text-sm text-ink-muted">No toca hoy</p>
               ))}
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="secondary" onClick={() => onEdit(habit)}>

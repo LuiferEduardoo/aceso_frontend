@@ -87,4 +87,29 @@ describe('AppShell navigation', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
     expect(window.localStorage.getItem('aceso.accessToken')).toBeNull()
   })
+
+  it('renders app-level pages outside every section without a section select value or tab bar', async () => {
+    const { router } = renderApp({ route: '/settings' })
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Configuraciones' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/settings')
+    const select = screen.getByRole('combobox', { name: 'Cambiar sección' })
+    expect(select).toHaveValue('')
+    expect(within(select).getByRole('option', { name: 'Elige una sección' })).toBeDisabled()
+    // Only the sidebar navigation remains; the mobile tab bar has nothing to show.
+    expect(screen.getAllByRole('navigation', { name: 'Principal' })).toHaveLength(1)
+    const sidebar = within(screen.getByRole('complementary'))
+    const groups = ['Salud', 'Gimnasio', 'Running', 'Planificador'].map((name) => sidebar.getByRole('button', { name }))
+    expect(groups.map((group) => group.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'false', 'false'])
+  })
+
+  it('shows the profile menu settings link above sign-out', async () => {
+    const { user } = renderApp({ route: '/gym/sessions' })
+    await user.click(await screen.findByRole('button', { name: 'Abrir menú de perfil' }))
+
+    const settings = await screen.findByRole('link', { name: 'Configuraciones' })
+    const signOut = screen.getByRole('button', { name: 'Cerrar sesión' })
+    expect(settings).toHaveAttribute('href', '/settings')
+    expect(settings.compareDocumentPosition(signOut) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })

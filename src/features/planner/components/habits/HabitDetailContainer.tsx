@@ -14,13 +14,13 @@ export function HabitDetailContainer({ habitId }: { habitId: number }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link to="/planner/habits" className="text-sm text-emerald-700 hover:underline">
+      <Link to="/planner/habits" className="text-sm text-brand-ink hover:underline">
         ← Hábitos
       </Link>
       <QueryBoundary query={habit}>
         {(h) => (
           <Card title={h.name}>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-muted">
               {describeFrequency(h)} · desde {formatDate(h.start_date)} · {h.timezone}
             </p>
             {h.description && <p className="mt-2 text-sm">{h.description}</p>}

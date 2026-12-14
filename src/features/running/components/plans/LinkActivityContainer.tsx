@@ -21,7 +21,7 @@ export function LinkActivityContainer({ run, onDone }: { run: PlannedRun; onDone
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-ink-muted">
         Actividades del {range.from} al {range.to}.
       </p>
       <QueryBoundary query={activities}>

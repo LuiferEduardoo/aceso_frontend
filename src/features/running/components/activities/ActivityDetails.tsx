@@ -18,8 +18,8 @@ export function ActivityDetails({ activity }: { activity: Activity }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {stats.map(([label, value]) => (
-        <div key={label} className="rounded-md bg-slate-50 p-3 dark:bg-slate-800">
-          <dt className="text-xs uppercase text-slate-500">{label}</dt>
+        <div key={label} className="rounded-xl bg-surface-muted p-3">
+          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{label}</dt>
           <dd className="font-medium">{value}</dd>
         </div>
       ))}

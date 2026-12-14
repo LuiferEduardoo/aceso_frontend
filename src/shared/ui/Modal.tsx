@@ -7,7 +7,17 @@ interface ModalProps {
   children: ReactNode
 }
 
-const CLOSE_ANIMATION_MS = 180
+/** Longest exit animation in `index.css` (`.modal[data-closing]`); keep in sync. */
+const CLOSE_ANIMATION_MS = 200
+
+/**
+ * How long to keep the dialog open so the exit animation plays. A timer (not `animationend`)
+ * drives it, so it also works where animations never fire (jsdom, hidden tabs).
+ */
+function closeDelay(): number {
+  const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return reduced ? 0 : CLOSE_ANIMATION_MS
+}
 
 /**
  * Native `<dialog>`: bottom sheet on mobile, centered modal from `sm:`.
@@ -35,7 +45,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
       dialog.close()
       setClosing(false)
       setRendered(false)
-    }, CLOSE_ANIMATION_MS)
+    }, closeDelay())
     return () => window.clearTimeout(timer)
   }, [open])
 
@@ -52,17 +62,17 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className="modal m-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-2xl bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-[2px] sm:m-auto sm:max-w-lg sm:rounded-2xl dark:bg-slate-900 dark:text-slate-100"
+      className="modal m-0 mt-auto max-h-[90dvh] w-full max-w-none rounded-t-3xl bg-surface-raised p-0 text-ink shadow-lift backdrop:bg-[#1e1712]/55 backdrop:backdrop-blur-[3px] sm:m-auto sm:max-w-lg sm:rounded-3xl"
     >
       {rendered && (
         <div className="flex max-h-[90dvh] flex-col">
-          <header className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-3 dark:border-slate-800">
-            <h2 className="text-base font-semibold">{title}</h2>
+          <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
+            <h2 className="text-lg font-bold">{title}</h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Cerrar"
-              className="-mr-2 flex size-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              className="-mr-2 flex size-10 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -77,7 +87,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
               </svg>
             </button>
           </header>
-          <div className="flex-1 overflow-y-auto px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <div className="flex-1 overflow-y-auto px-6 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
             {children}
           </div>
         </div>
