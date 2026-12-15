@@ -11,6 +11,7 @@ describe('settings page', () => {
       http.get(apiUrl('/planner/google/status'), () =>
         HttpResponse.json({ connected: false, calendar_id: null, last_synced_at: null }),
       ),
+      http.get(apiUrl('/auth/api-keys'), () => HttpResponse.json([])),
       http.post(apiUrl('/health/garmin/connect'), async ({ request }) => {
         body = await request.json()
         return new HttpResponse(null, { status: 204 })
@@ -33,6 +34,7 @@ describe('settings page', () => {
         http.get(apiUrl('/planner/google/status'), () =>
           HttpResponse.json({ connected: false, calendar_id: null, last_synced_at: null }),
         ),
+        http.get(apiUrl('/auth/api-keys'), () => HttpResponse.json([])),
       )
     }
 

@@ -1,15 +1,16 @@
+import { ApiKeysCard } from '@/features/api-keys'
 import { ChangePasswordCard, useAuth } from '@/features/auth'
 import { GarminPanel } from '@/features/health'
 import { GoogleCalendarPanel, GoogleOAuthReturnNotice } from '@/features/planner'
 import { Card, PageHeader } from '@/shared/ui'
 
-/** App-level settings: account details, password and third-party integrations. */
+/** App-level settings: account details, password, API keys and third-party integrations. */
 export function SettingsPage() {
   const { user } = useAuth()
 
   return (
     <>
-      <PageHeader title="Configuraciones" description="Tu cuenta y las integraciones de Aceso." />
+      <PageHeader title="Configuraciones" description="Tu cuenta, tus accesos y las integraciones de Aceso." />
       <div className="flex flex-col gap-4">
         <Card title="Cuenta">
           <dl className="flex flex-col gap-1">
@@ -18,6 +19,7 @@ export function SettingsPage() {
           </dl>
         </Card>
         <ChangePasswordCard />
+        <ApiKeysCard />
         <Card title="Integraciones">
           <div className="flex flex-col gap-4">
             <GoogleOAuthReturnNotice />
