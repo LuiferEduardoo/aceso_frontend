@@ -41,6 +41,8 @@ export default defineConfig(({ mode }) => {
       setupFiles: ['./src/test/setup.ts'],
       css: false,
       testTimeout: 20000,
+      // Each worker runs jsdom and cold-transforms lazy routes; one per core starves the CPU and times out first renders.
+      maxWorkers: '50%',
       env: { VITE_API_URL: '/api' },
     },
   }
