@@ -19,13 +19,113 @@ describe('api client', () => {
     expect(authorization).toBe('Bearer abc')
   })
 
-  it('clears the token when an authenticated call returns 401', async () => {
+  it('renews the token on 401 and retries the request once with the new bearer', async () => {
     tokenStore.set('expired')
+    const authorizations: (string | null)[] = []
+    const bodies: unknown[] = []
     server.use(
-      http.get(apiUrl('/gym/exercises'), () => HttpResponse.json({ detail: 'Invalid or expired token' }, { status: 401 })),
+      http.post(apiUrl('/auth/password/change'), async ({ request }) => {
+        authorizations.push(request.headers.get('Authorization'))
+        bodies.push(await request.json())
+        return request.headers.get('Authorization') === 'Bearer fresh'
+          ? new HttpResponse(null, { status: 204 })
+          : HttpResponse.json({ detail: 'Invalid or expired token' }, { status: 401 })
+      }),
+      http.post(apiUrl('/auth/refresh'), () => HttpResponse.json({ access_token: 'fresh', token_type: 'bearer' })),
+    )
+
+    const body = { current_password: 'old-secret-1', new_password: 'new-secret-123' }
+    const { response } = await api.POST('/auth/password/change', { body })
+
+    expect(response.status).toBe(204)
+    expect(authorizations).toEqual(['Bearer expired', 'Bearer fresh'])
+    // The body is sent again on the retry.
+    expect(bodies).toEqual([body, body])
+    expect(tokenStore.get()).toBe('fresh')
+  })
+
+  it('runs a single refresh for concurrent 401s', async () => {
+    tokenStore.set('expired')
+    let refreshes = 0
+    server.use(
+      http.get(apiUrl('/gym/exercises'), ({ request }) =>
+        request.headers.get('Authorization') === 'Bearer fresh'
+          ? HttpResponse.json([])
+          : HttpResponse.json({ detail: 'Invalid or expired token' }, { status: 401 }),
+      ),
+      http.post(apiUrl('/auth/refresh'), () => {
+        refreshes += 1
+        return HttpResponse.json({ access_token: 'fresh', token_type: 'bearer' })
+      }),
+    )
+
+    const results = await Promise.all([1, 2, 3].map(() => unwrap(api.GET('/gym/exercises'))))
+
+    expect(results).toEqual([[], [], []])
+    expect(refreshes).toBe(1)
+  })
+
+  it('ends the session when the refresh is rejected, without retrying', async () => {
+    tokenStore.set('expired')
+    let calls = 0
+    let refreshes = 0
+    server.use(
+      http.get(apiUrl('/gym/exercises'), () => {
+        calls += 1
+        return HttpResponse.json({ detail: 'Invalid or expired token' }, { status: 401 })
+      }),
+      http.post(apiUrl('/auth/refresh'), () => {
+        refreshes += 1
+        return HttpResponse.json({ detail: 'Invalid refresh token' }, { status: 401 })
+      }),
     )
     await expect(unwrap(api.GET('/gym/exercises'))).rejects.toMatchObject({ status: 401 })
     expect(tokenStore.get()).toBeNull()
+    expect(calls).toBe(1)
+    expect(refreshes).toBe(1)
+  })
+
+  it('retries a request only once even if the retry answers 401', async () => {
+    tokenStore.set('expired')
+    let calls = 0
+    let refreshes = 0
+    server.use(
+      http.get(apiUrl('/gym/exercises'), () => {
+        calls += 1
+        return HttpResponse.json({ detail: 'Invalid or expired token' }, { status: 401 })
+      }),
+      http.post(apiUrl('/auth/refresh'), () => {
+        refreshes += 1
+        return HttpResponse.json({ access_token: 'fresh', token_type: 'bearer' })
+      }),
+    )
+    await expect(unwrap(api.GET('/gym/exercises'))).rejects.toMatchObject({ status: 401 })
+    expect(calls).toBe(2)
+    expect(refreshes).toBe(1)
+  })
+
+  it('sends no bearer to /auth/refresh and /auth/logout and never refreshes on their 401', async () => {
+    tokenStore.set('abc')
+    const seen: { path: string; authorization: string | null; credentials: RequestCredentials }[] = []
+    const record = (status: number) => ({ request }: { request: Request }) => {
+      seen.push({
+        path: new URL(request.url).pathname,
+        authorization: request.headers.get('Authorization'),
+        credentials: request.credentials,
+      })
+      return status === 204 ? new HttpResponse(null, { status }) : HttpResponse.json({ detail: 'nope' }, { status })
+    }
+    server.use(http.post(apiUrl('/auth/refresh'), record(401)), http.post(apiUrl('/auth/logout'), record(204)))
+
+    await api.POST('/auth/refresh')
+    await api.POST('/auth/logout')
+
+    expect(seen).toEqual([
+      { path: '/api/auth/refresh', authorization: null, credentials: 'include' },
+      { path: '/api/auth/logout', authorization: null, credentials: 'include' },
+    ])
+    // A 401 from the refresh endpoint itself does not touch the session or start another refresh.
+    expect(tokenStore.get()).toBe('abc')
   })
 
   it('keeps the session on a failed login (401 from /auth/login)', async () => {

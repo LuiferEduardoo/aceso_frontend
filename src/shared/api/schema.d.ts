@@ -30,8 +30,51 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Login */
+        /**
+         * Login
+         * @description Return an access token and set the refresh token cookie (a new session).
+         */
         post: operations["login_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh
+         * @description Exchange the refresh cookie for a new access token and rotate the cookie. Reads the `aceso_refresh` httpOnly cookie set by `POST /auth/login`; browsers must send the request with credentials (`credentials: 'include'`). A missing, unknown, expired or revoked cookie returns 401 and clears it; replaying an already rotated cookie revokes the whole session.
+         */
+        post: operations["refresh_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout
+         * @description End the session of the refresh cookie (revokes every token rotated from the same login) and clear the cookie. Always 204, even without a valid cookie; no access token needed. Access tokens already issued stay valid until they expire. Reads the `aceso_refresh` httpOnly cookie set by `POST /auth/login`; browsers must send the request with credentials (`credentials: 'include'`).
+         */
+        post: operations["logout_auth_logout_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -86,7 +129,8 @@ export interface paths {
          * @description Change the password of the logged-in user (requires a session, not an API key).
          *
          *     Every access token issued before the change is revoked, including the one used for this
-         *     request: the client must log in again with the new password. API keys keep working.
+         *     request, and so is every refresh token: the client must log in again with the new
+         *     password. API keys keep working.
          */
         post: operations["change_password_auth_password_change_post"];
         delete?: never;
@@ -131,7 +175,8 @@ export interface paths {
          * Reset Password
          * @description Set a new password with a token from the reset email.
          *
-         *     Invalid, expired and already used tokens are rejected alike. Existing sessions are revoked.
+         *     Invalid, expired and already used tokens are rejected alike. Existing sessions (access
+         *     and refresh tokens) are revoked.
          */
         post: operations["reset_password_auth_password_reset_post"];
         delete?: never;
@@ -2458,6 +2503,75 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Token"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                /** @description Refresh token set by POST /auth/login (httpOnly, sent by the browser). */
+                aceso_refresh?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Token"];
+                };
+            };
+            /** @description Invalid refresh token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                /** @description Refresh token set by POST /auth/login (httpOnly, sent by the browser). */
+                aceso_refresh?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

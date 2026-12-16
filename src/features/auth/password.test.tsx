@@ -103,7 +103,6 @@ describe('reset password', () => {
 
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
-    expect(window.localStorage.getItem('aceso.accessToken')).toBeNull()
     expect(screen.getByText('Contraseña actualizada. Inicia sesión con tu nueva contraseña.')).toBeInTheDocument()
   })
 

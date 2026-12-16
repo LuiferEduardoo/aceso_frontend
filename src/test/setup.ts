@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
-import { tokenStore } from '@/shared/auth/tokenStore'
+import { resetSession } from '@/shared/api/session'
 import { server } from './server'
 
 // Recharts' ResponsiveContainer relies on ResizeObserver, which jsdom lacks.
@@ -29,7 +29,7 @@ afterEach(() => {
   cleanup()
   server.resetHandlers()
   window.localStorage.clear()
-  tokenStore.reload()
+  resetSession()
 })
 afterAll(() => server.close())
 

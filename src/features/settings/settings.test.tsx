@@ -70,7 +70,6 @@ describe('settings page', () => {
       expect(screen.getByText('Contraseña cambiada. Inicia sesión de nuevo.')).toBeInTheDocument()
       expect(body).toEqual({ current_password: 'old-secret-1', new_password: 'new-secret-123' })
       expect(authorization).toBe('Bearer test-token')
-      expect(window.localStorage.getItem('aceso.accessToken')).toBeNull()
     })
 
     it('flags a wrong current password on its field and shakes the card', async () => {
@@ -90,7 +89,7 @@ describe('settings page', () => {
       const card = form.closest('section')!
       await waitFor(() => expect(card).toHaveAttribute('data-shake-phase', 'a'))
       expect(router.state.location.pathname).toBe('/settings')
-      expect(window.localStorage.getItem('aceso.accessToken')).toBe('test-token')
+      expect(screen.getByRole('heading', { level: 1, name: 'Configuraciones' })).toBeInTheDocument()
     })
 
     it('validates length, confirmation and reuse before posting', async () => {

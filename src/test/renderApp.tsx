@@ -12,7 +12,7 @@ export const TEST_USER = { id: 1, email: 'runner@example.com', created_at: '2026
 
 interface RenderAppOptions {
   route: string
-  /** Start with a stored session token. */
+  /** Start with an access token in memory (skips the refresh-cookie bootstrap). */
   signedIn?: boolean
 }
 

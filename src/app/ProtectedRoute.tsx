@@ -1,11 +1,13 @@
 import { Navigate, Outlet, useLocation, useOutletContext } from 'react-router'
 import { useAuth } from '@/features/auth'
+import { SessionPending } from './SessionPending'
 
 /** Renders child routes only with a session; otherwise sends the user to /login. */
 export function ProtectedRoute() {
-  const { isAuthenticated } = useAuth()
+  const { status } = useAuth()
   const location = useLocation()
-  if (!isAuthenticated) {
+  if (status === 'loading') return <SessionPending />
+  if (status === 'anonymous') {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   }
   return <Outlet />
@@ -16,7 +18,8 @@ export function ProtectedRoute() {
  * context (the auth scene from `AuthLayout`) through to the pages.
  */
 export function PublicOnlyRoute() {
-  const { isAuthenticated } = useAuth()
+  const { status } = useAuth()
   const context = useOutletContext()
-  return isAuthenticated ? <Navigate to="/gym" replace /> : <Outlet context={context} />
+  if (status === 'loading') return <SessionPending />
+  return status === 'authenticated' ? <Navigate to="/gym" replace /> : <Outlet context={context} />
 }

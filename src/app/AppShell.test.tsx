@@ -85,7 +85,6 @@ describe('AppShell navigation', () => {
     await user.click(trigger)
     await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
-    expect(window.localStorage.getItem('aceso.accessToken')).toBeNull()
   })
 
   it('renders app-level pages outside every section without a section select value or tab bar', async () => {
