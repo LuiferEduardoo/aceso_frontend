@@ -1,9 +1,25 @@
 import { z } from 'zod'
 
-const toOptionalNumber = (value: unknown) => {
-  if (value === '' || value === null || value === undefined) return undefined
-  const parsed = typeof value === 'number' ? value : Number(value)
-  return Number.isNaN(parsed) ? value : parsed
+/**
+ * Parses a numeric form value. Accepts a decimal comma ("2,5") as well as a dot, since
+ * mobile keyboards in Spanish locales show a comma for `inputMode="decimal"`.
+ * Returns `undefined` for blank input and `NaN` for anything that is not a number.
+ */
+export function parseNumberInput(value: unknown): number | undefined {
+  if (value === null || value === undefined) return undefined
+  if (typeof value === 'number') return value
+  const text = String(value).trim()
+  if (text === '') return undefined
+  return Number(text.replace(',', '.'))
+}
+
+const toOptionalNumber = (value: unknown, ctx: z.core.ParsePayload) => {
+  const parsed = parseNumberInput(value)
+  if (parsed !== undefined && Number.isNaN(parsed)) {
+    ctx.issues.push({ code: 'custom', message: 'Introduce un número válido', input: value })
+    return value
+  }
+  return parsed
 }
 
 /** Optional numeric form field: empty input becomes `undefined`. */
