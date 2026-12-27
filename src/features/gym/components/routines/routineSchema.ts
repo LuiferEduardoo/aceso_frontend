@@ -14,6 +14,7 @@ const routineExerciseSchema = z.object({
 export const routineSchema = z.object({
   name: z.string().trim().min(1, 'El nombre es obligatorio').max(100, 'Usa como máximo 100 caracteres'),
   description: optionalText,
+  weekdays: z.array(z.number().int().min(0).max(6)),
   exercises: z.array(routineExerciseSchema),
 })
 
@@ -33,6 +34,7 @@ export function routineToForm(routine?: Routine): RoutineFormInput {
   return {
     name: routine?.name ?? '',
     description: routine?.description ?? '',
+    weekdays: routine?.weekdays ?? [],
     exercises: [...(routine?.exercises ?? [])]
       .sort((a, b) => a.position - b.position)
       .map((item) => ({
@@ -51,6 +53,7 @@ export function formToRoutine(values: RoutineFormOutput): RoutineCreate {
   return {
     name: values.name,
     description: values.description ?? null,
+    weekdays: values.weekdays,
     exercises: values.exercises.map((item) => ({
       exercise_id: item.exercise_id,
       target_sets: item.target_sets ?? null,

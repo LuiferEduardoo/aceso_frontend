@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { describeWeekdays } from '@/shared/lib/dates'
 import { Button, ConfirmButton } from '@/shared/ui'
 import type { Routine } from '../../api/types'
 
@@ -16,6 +17,7 @@ export function RoutineList({ routines, exerciseNames, onApply, onDelete }: Rout
         <li key={routine.id} className="hover-lift flex flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4">
           <div>
             <p className="font-medium">{routine.name}</p>
+            {routine.weekdays.length > 0 && <p className="text-sm font-medium text-brand-ink">{describeWeekdays(routine.weekdays)}</p>}
             {routine.description && <p className="text-sm text-ink-muted">{routine.description}</p>}
           </div>
           <ol className="list-decimal pl-5 text-sm text-ink-soft">

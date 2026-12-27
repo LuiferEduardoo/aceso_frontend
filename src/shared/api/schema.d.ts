@@ -378,6 +378,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/gym/sessions/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan a week from the routines' weekdays or by repeating the previous week */
+        post: operations["add_week_sessions_gym_sessions_week_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/gym/sessions/{session_id}": {
         parameters: {
             query?: never;
@@ -2068,6 +2085,12 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
+             * Weekdays
+             * @description Days it is usually trained on, used to plan a whole week.
+             * @default []
+             */
+            weekdays: number[];
+            /**
              * Exercises
              * @default []
              */
@@ -2115,6 +2138,11 @@ export interface components {
             name: string;
             /** Description */
             description: string | null;
+            /**
+             * Weekdays
+             * @description 0=Monday .. 6=Sunday
+             */
+            weekdays: number[];
             /** Exercises */
             exercises: components["schemas"]["RoutineExerciseRead"][];
             /**
@@ -2129,6 +2157,11 @@ export interface components {
             name?: string | null;
             /** Description */
             description?: string | null;
+            /**
+             * Weekdays
+             * @description When present, replaces all the days; [] clears them.
+             */
+            weekdays?: number[] | null;
             /**
              * Exercises
              * @description When present, replaces the whole exercise list (in order).
@@ -2462,6 +2495,44 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** WeekSessionsCreate */
+        WeekSessionsCreate: {
+            /**
+             * Week Start
+             * Format: date
+             * @description Any date of the week; normalised to its Monday.
+             */
+            week_start: string;
+            /** @description 'routines': each routine on its weekdays. 'previous_week': repeat the sessions of the week before. */
+            source: components["schemas"]["WeekSource"];
+            /**
+             * Not Before
+             * @description Create nothing earlier than this date (the client's today, so days already gone are not filled).
+             */
+            not_before?: string | null;
+        };
+        /** WeekSessionsRead */
+        WeekSessionsRead: {
+            /**
+             * Week Start
+             * Format: date
+             * @description Monday of the week.
+             */
+            week_start: string;
+            /** Created */
+            created: components["schemas"]["WorkoutSessionRead"][];
+            /**
+             * Skipped Existing
+             * @description Sessions not created because they were already on the calendar.
+             */
+            skipped_existing: number;
+        };
+        /**
+         * WeekSource
+         * @description Where the sessions of a new week come from.
+         * @enum {string}
+         */
+        WeekSource: "routines" | "previous_week";
         /** WeightSuggestionRead */
         WeightSuggestionRead: {
             /** Session Exercise Id */
@@ -3445,6 +3516,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkoutSessionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_week_sessions_gym_sessions_week_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeekSessionsCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekSessionsRead"];
                 };
             };
             /** @description Validation Error */

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useFieldArray, useForm } from 'react-hook-form'
-import { Button, EmptyState, ErrorMessage, Input, Select, Textarea, type SelectOption } from '@/shared/ui'
+import { Controller, useFieldArray, useForm } from 'react-hook-form'
+import { Button, EmptyState, ErrorMessage, Input, Select, Textarea, WeekdayPicker, type SelectOption } from '@/shared/ui'
 import type { RoutineCreate } from '../../api/types'
 import {
   emptyRoutineExercise,
@@ -38,6 +38,19 @@ export function RoutineForm(props: RoutineFormProps) {
     <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit((values) => onSubmit(formToRoutine(values)))}>
       <Input label="Nombre" error={errors.name?.message} {...register('name')} />
       <Textarea label="Descripción" {...register('description')} />
+      <Controller
+        control={control}
+        name="weekdays"
+        render={({ field }) => (
+          <WeekdayPicker
+            label="Días de la semana"
+            hint="Opcional. Se usan al agregar una semana de sesiones en el calendario."
+            value={field.value}
+            onChange={field.onChange}
+            error={errors.weekdays?.message}
+          />
+        )}
+      />
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-semibold">Ejercicios (en orden)</legend>

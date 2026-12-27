@@ -1,4 +1,5 @@
 import type { Schemas } from '@/shared/api/client'
+import { describeWeekdays } from '@/shared/lib/dates'
 
 /** The backend groups planner calendar days in this zone. */
 export const PLANNER_TIMEZONE = 'America/Bogota'
@@ -26,9 +27,6 @@ export const HABIT_FREQUENCY_LABELS: Record<HabitFrequency, string> = {
   times_per_week: 'Veces por semana',
 }
 
-/** Index = backend weekday (0 = Monday .. 6 = Sunday). */
-export const WEEKDAY_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as const
-
 export const STREAK_UNIT_LABELS: Record<StreakUnit, string> = {
   day: 'días',
   week: 'semanas',
@@ -36,7 +34,7 @@ export const STREAK_UNIT_LABELS: Record<StreakUnit, string> = {
 
 /** Human summary of a habit's frequency, e.g. "Lun, Mié, Vie" or "3 veces por semana". */
 export function describeFrequency(habit: Pick<Habit, 'frequency' | 'weekdays' | 'times_per_week'>): string {
-  if (habit.frequency === 'weekdays') return habit.weekdays.map((day) => WEEKDAY_LABELS[day]).join(', ')
+  if (habit.frequency === 'weekdays') return describeWeekdays(habit.weekdays)
   if (habit.frequency === 'times_per_week') return `${habit.times_per_week ?? 0} veces por semana`
   return HABIT_FREQUENCY_LABELS.daily
 }

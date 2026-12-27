@@ -5,6 +5,7 @@ import { sessionsApi } from '../api/sessionsApi'
 import type {
   ExerciseSetInput,
   ExerciseSetUpdate,
+  WeekSessionsCreate,
   WeightSuggestion,
   WorkoutSession,
   WorkoutSessionCreate,
@@ -28,6 +29,11 @@ function useInvalidateSessions() {
 export function useCreateSession() {
   const invalidate = useInvalidateSessions()
   return useMutation({ mutationFn: (body: WorkoutSessionCreate) => sessionsApi.create(body), onSuccess: invalidate })
+}
+
+export function useAddWeekSessions() {
+  const invalidate = useInvalidateSessions()
+  return useMutation({ mutationFn: (body: WeekSessionsCreate) => sessionsApi.addWeek(body), onSuccess: invalidate })
 }
 
 export function useDeleteSession() {

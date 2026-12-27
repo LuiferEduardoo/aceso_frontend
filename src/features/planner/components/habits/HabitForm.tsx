@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { isoDate, numberToInput, optionalNumber, optionalText, requiredNumber } from '@/shared/lib/forms'
-import { Button, Checkbox, ErrorMessage, Input, Select, Textarea } from '@/shared/ui'
+import { Button, Checkbox, ErrorMessage, Input, Select, Textarea, WeekdayPicker } from '@/shared/ui'
 import {
   HABIT_FREQUENCIES,
   HABIT_FREQUENCY_LABELS,
@@ -10,7 +10,6 @@ import {
   type Habit,
   type HabitCreate,
 } from '../../api/types'
-import { WeekdayPicker } from './WeekdayPicker'
 
 function isTimeZone(value: string): boolean {
   try {

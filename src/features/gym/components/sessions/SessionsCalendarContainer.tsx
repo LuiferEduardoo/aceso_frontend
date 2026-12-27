@@ -2,12 +2,13 @@ import { addMonths, format, startOfMonth } from 'date-fns'
 import { es } from 'date-fns/locale/es'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { monthGrid, today } from '@/shared/lib/dates'
+import { monthGrid, parseIsoDate, today } from '@/shared/lib/dates'
 import { cn } from '@/shared/lib/cn'
 import { Button, Card, ErrorMessage, Modal, MonthCalendar, MonthNavigator, Spinner } from '@/shared/ui'
 import type { WorkoutSession } from '../../api/types'
 import { useCreateSession, useSessionsInRange } from '../../hooks/useSessions'
 import { NewSessionForm } from './NewSessionForm'
+import { WeekPlannerContainer } from './WeekPlannerContainer'
 
 const STATUS_STYLES: Record<WorkoutSession['status'], string> = {
   planned: 'bg-info-soft text-info-ink',
@@ -31,6 +32,12 @@ export function SessionsCalendarContainer() {
     return map
   }, [sessions.data])
 
+  const showSessions = ([first]: WorkoutSession[]) => {
+    // The grid shows whole weeks, so one visible day means the whole week is visible.
+    const visible = first.scheduled_date >= grid.range.from && first.scheduled_date <= grid.range.to
+    if (!visible) setMonth(startOfMonth(parseIsoDate(first.scheduled_date)))
+  }
+
   const closeNew = () => {
     setNewDate(null)
     create.reset()
@@ -51,6 +58,7 @@ export function SessionsCalendarContainer() {
         </>
       }
     >
+      <WeekPlannerContainer onCreated={showSessions} />
       <ErrorMessage error={sessions.error} />
       {sessions.isPending && <Spinner />}
       <MonthCalendar

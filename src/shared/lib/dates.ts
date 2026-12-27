@@ -1,5 +1,6 @@
 import {
   addDays,
+  addWeeks,
   differenceInCalendarDays,
   endOfMonth,
   endOfWeek,
@@ -9,6 +10,7 @@ import {
   startOfWeek,
   subDays,
 } from 'date-fns'
+import { es } from 'date-fns/locale/es'
 
 export interface DateRange {
   from: string
@@ -44,6 +46,30 @@ export function monthGrid(month: Date): { range: DateRange; days: Date[] } {
   const days: Date[] = []
   for (let day = start; day <= end; day = addDays(day, 1)) days.push(day)
   return { range: { from: toIsoDate(start), to: toIsoDate(end) }, days }
+}
+
+/** Index = backend weekday (0 = Monday .. 6 = Sunday). */
+export const WEEKDAY_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as const
+
+/** Human list of backend weekdays, e.g. "Lun, Mié, Vie". */
+export function describeWeekdays(weekdays: readonly number[]): string {
+  return weekdays.map((day) => WEEKDAY_LABELS[day]).join(', ')
+}
+
+/** ISO date of the Monday of the week that contains `isoDate`. */
+export function startOfIsoWeek(isoDate: string): string {
+  return toIsoDate(startOfWeek(parseISO(isoDate), { weekStartsOn: 1 }))
+}
+
+export function shiftWeeks(isoDate: string, weeks: number): string {
+  return toIsoDate(addWeeks(parseISO(isoDate), weeks))
+}
+
+/** Monday to Sunday of a week, e.g. "28 dic al 3 ene". */
+export function formatWeekRange(monday: string): string {
+  const start = parseISO(monday)
+  const short = (date: Date) => format(date, 'd MMM', { locale: es })
+  return `${short(start)} al ${short(addDays(start, 6))}`
 }
 
 /** Converts a `datetime-local` input value into an aware ISO datetime. */

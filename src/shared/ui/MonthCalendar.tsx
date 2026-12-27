@@ -1,10 +1,8 @@
 import { format, isSameMonth, isToday } from 'date-fns'
 import { es } from 'date-fns/locale/es'
 import type { ReactNode } from 'react'
-import { toIsoDate } from '@/shared/lib/dates'
+import { toIsoDate, WEEKDAY_LABELS } from '@/shared/lib/dates'
 import { cn } from '@/shared/lib/cn'
-
-const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 
 interface MonthCalendarProps {
   month: Date
@@ -22,7 +20,7 @@ export function MonthCalendar({ month, days, renderDay, onDayClick, dayLabel = d
   return (
     <div className="overflow-x-auto">
       <div className="grid min-w-[42rem] grid-cols-7 gap-px overflow-hidden rounded-2xl border border-line bg-line">
-        {WEEKDAYS.map((day) => (
+        {WEEKDAY_LABELS.map((day) => (
           <div key={day} className="bg-surface-muted px-2 py-2 text-xs font-bold uppercase tracking-wide text-ink-muted">
             {day}
           </div>

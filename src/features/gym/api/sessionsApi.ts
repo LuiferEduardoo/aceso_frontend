@@ -6,6 +6,8 @@ import type {
   ExerciseSetUpdate,
   RoutineExercise,
   SessionExercise,
+  WeekSessions,
+  WeekSessionsCreate,
   WeightSuggestion,
   WorkoutSession,
   WorkoutSessionCreate,
@@ -19,6 +21,8 @@ export const sessionsApi = {
     unwrap(api.GET('/gym/sessions', { params: { query: { from, to } } })),
   get: (id: number): Promise<WorkoutSession> => unwrap(api.GET('/gym/sessions/{session_id}', byId(id))),
   create: (body: WorkoutSessionCreate): Promise<WorkoutSession> => unwrap(api.POST('/gym/sessions', { body })),
+  /** Fills a week from the routines' weekdays or the previous week, skipping what already exists. */
+  addWeek: (body: WeekSessionsCreate): Promise<WeekSessions> => unwrap(api.POST('/gym/sessions/week', { body })),
   update: (id: number, body: WorkoutSessionUpdate): Promise<WorkoutSession> =>
     unwrap(api.PATCH('/gym/sessions/{session_id}', { ...byId(id), body })),
   remove: async (id: number): Promise<void> => {
