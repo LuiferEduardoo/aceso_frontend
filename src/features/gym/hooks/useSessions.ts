@@ -1,7 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { DateRange } from '@/shared/lib/dates'
+import { ApiError } from '@/shared/api/errors'
 import { sessionsApi } from '../api/sessionsApi'
-import type { ExerciseSetInput, ExerciseSetUpdate, WorkoutSessionCreate, WorkoutSessionUpdate } from '../api/types'
+import type {
+  ExerciseSetInput,
+  ExerciseSetUpdate,
+  WeightSuggestion,
+  WorkoutSession,
+  WorkoutSessionCreate,
+  WorkoutSessionUpdate,
+} from '../api/types'
 import { gymKeys } from './queryKeys'
 
 export function useSessionsInRange(range: DateRange) {
@@ -49,4 +57,74 @@ export function useSessionMutations(sessionId: number) {
     }),
     removeSet: useMutation({ mutationFn: (setId: number) => sessionsApi.removeSet(setId), ...opts }),
   }
+}
+
+function withSetCompleted(session: WorkoutSession, setId: number, completed: boolean): WorkoutSession {
+  return {
+    ...session,
+    exercises: session.exercises.map((item) => ({
+      ...item,
+      sets: item.sets.map((set) => (set.id === setId ? { ...set, completed } : set)),
+    })),
+  }
+}
+
+/**
+ * Marks sets as done or pending. Updates the cached session right away because sets are ticked
+ * mid-workout, often several in a row; requests run one after another so the last tick wins.
+ */
+export function useToggleSetCompleted(sessionId: number) {
+  const queryClient = useQueryClient()
+  const sessionKey = gymKeys.session(sessionId)
+  const mutationKey = ['toggle-set', sessionId]
+  const write = (setId: number, completed: boolean) =>
+    queryClient.setQueryData<WorkoutSession>(sessionKey, (session) => session && withSetCompleted(session, setId, completed))
+
+  return useMutation({
+    mutationKey,
+    scope: { id: mutationKey.join('-') },
+    mutationFn: ({ setId, completed }: { setId: number; completed: boolean }) => sessionsApi.updateSet(setId, { completed }),
+    onMutate: async ({ setId, completed }) => {
+      await queryClient.cancelQueries({ queryKey: sessionKey })
+      write(setId, completed)
+    },
+    onError: (_error, { setId, completed }) => write(setId, !completed),
+    // Refetching while another tick is still queued would undo it on screen.
+    onSettled: () =>
+      queryClient.isMutating({ mutationKey }) === 1
+        ? queryClient.invalidateQueries({ queryKey: gymKeys.sessions() })
+        : undefined,
+  })
+}
+
+/** Weights the user outgrew in a session. Only sessions created from a routine can have them. */
+export function useWeightSuggestions(sessionId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: gymKeys.weightSuggestions(sessionId),
+    queryFn: () => sessionsApi.weightSuggestions(sessionId),
+    enabled,
+    // Editing the routine also changes them, so never trust a cached list on mount.
+    staleTime: 0,
+  })
+}
+
+/** Raises the weight in the routine; the backend recomputes it from the logged sets. */
+export function useAcceptWeightSuggestion(sessionId: number) {
+  const queryClient = useQueryClient()
+  const key = gymKeys.weightSuggestions(sessionId)
+  const refetchSuggestions = () => void queryClient.invalidateQueries({ queryKey: key })
+  return useMutation({
+    mutationFn: (sessionExerciseId: number) => sessionsApi.acceptWeightSuggestion(sessionExerciseId),
+    onSuccess: (_routineExercise, sessionExerciseId) => {
+      queryClient.setQueryData<WeightSuggestion[]>(key, (list) =>
+        list?.filter((s) => s.session_exercise_id !== sessionExerciseId),
+      )
+      refetchSuggestions()
+      void queryClient.invalidateQueries({ queryKey: gymKeys.routines() })
+    },
+    onError: (error) => {
+      // 422: the sets or the routine changed and the suggestion no longer applies.
+      if (error instanceof ApiError && error.status === 422) refetchSuggestions()
+    },
+  })
 }

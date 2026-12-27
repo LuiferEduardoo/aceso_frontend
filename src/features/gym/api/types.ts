@@ -20,7 +20,18 @@ export type SessionExercise = Schemas['SessionExerciseRead']
 export type ExerciseSet = Schemas['ExerciseSetRead']
 export type ExerciseSetInput = Schemas['ExerciseSetIn']
 export type ExerciseSetUpdate = Schemas['ExerciseSetUpdate']
+export type SetInterval = Schemas['SetIntervalRead']
 export type SetIntervalInput = Schemas['SetIntervalIn']
+
+export type RoutineExercise = Schemas['RoutineExerciseRead']
+export type WeightSuggestion = Schemas['WeightSuggestionRead']
+export type ExerciseHistoryEntry = Schemas['ExerciseHistoryEntryRead']
+
+/** Both bounds are optional: an open end means "no limit". */
+export interface HistoryFilters {
+  from?: string
+  to?: string
+}
 
 export const MUSCLE_GROUPS = [
   'chest',

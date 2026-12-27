@@ -270,6 +270,23 @@ export interface paths {
         patch: operations["update_exercise_gym_exercises__exercise_id__patch"];
         trace?: never;
     };
+    "/gym/exercises/{exercise_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Completed sets (weights, intervals...) per session, newest first */
+        get: operations["get_exercise_history_gym_exercises__exercise_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/gym/exercises/{exercise_id}/photo": {
         parameters: {
             query?: never;
@@ -391,6 +408,40 @@ export interface paths {
         put?: never;
         /** Add Session Exercise */
         post: operations["add_session_exercise_gym_sessions__session_id__exercises_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gym/sessions/{session_id}/weight-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Routine weights the user outgrew in this session (nothing changes until accepted) */
+        get: operations["list_weight_suggestions_gym_sessions__session_id__weight_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gym/session-exercises/{session_exercise_id}/weight-suggestion/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the suggested weight as the routine exercise's new target */
+        post: operations["accept_weight_suggestion_gym_session_exercises__session_exercise_id__weight_suggestion_accept_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1091,7 +1142,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Pull Google changes into the planner, then push local ones */
+        /**
+         * Pull Google changes into the planner, then push local ones
+         * @description Runs the same sync as the automatic one. Responds 409 when a sync for this user is already running (retry later). Progress is saved as it goes, so a failure keeps what was already synced; the error is reported in `/planner/google/status`.
+         */
         post: operations["google_sync_planner_google_sync_post"];
         delete?: never;
         options?: never;
@@ -1480,6 +1534,23 @@ export interface components {
              */
             instructions?: string | null;
         };
+        /** ExerciseHistoryEntryRead */
+        ExerciseHistoryEntryRead: {
+            /** Session Exercise Id */
+            session_exercise_id: number;
+            /** Session Id */
+            session_id: number;
+            /**
+             * Scheduled Date
+             * Format: date
+             */
+            scheduled_date: string;
+            /**
+             * Sets
+             * @description Completed sets only.
+             */
+            sets: components["schemas"]["ExerciseSetRead"][];
+        };
         /** ExerciseRead */
         ExerciseRead: {
             /** Id */
@@ -1650,6 +1721,16 @@ export interface components {
              * @description When the last successful sync ran
              */
             last_synced_at: string | null;
+            /**
+             * Needs Reconnect
+             * @description Google rejected the stored consent; automatic syncs are paused until the user connects Google again
+             */
+            needs_reconnect: boolean;
+            /**
+             * Last Sync Error
+             * @description Why the last sync failed; null after a successful sync
+             */
+            last_sync_error: string | null;
         };
         /** GoogleSyncResultRead */
         GoogleSyncResultRead: {
@@ -2381,6 +2462,20 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** WeightSuggestionRead */
+        WeightSuggestionRead: {
+            /** Session Exercise Id */
+            session_exercise_id: number;
+            /** Exercise Id */
+            exercise_id: number;
+            /**
+             * Current Weight Kg
+             * @description Target weight in the routine; null when it has none yet.
+             */
+            current_weight_kg: number | null;
+            /** Suggested Weight Kg */
+            suggested_weight_kg: number;
+        };
         /** WorkoutSessionCreate */
         WorkoutSessionCreate: {
             /**
@@ -2984,6 +3079,42 @@ export interface operations {
             };
         };
     };
+    get_exercise_history_gym_exercises__exercise_id__history_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                exercise_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseHistoryEntryRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_exercise_photo_gym_exercises__exercise_id__photo_get: {
         parameters: {
             query?: never;
@@ -3444,6 +3575,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionExerciseRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_weight_suggestions_gym_sessions__session_id__weight_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeightSuggestionRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_weight_suggestion_gym_session_exercises__session_exercise_id__weight_suggestion_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_exercise_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineExerciseRead"];
                 };
             };
             /** @description Validation Error */

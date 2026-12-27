@@ -43,6 +43,12 @@ export function formatNumber(value: number | null | undefined, suffix = ''): str
   return `${Number.isInteger(value) ? value : value.toFixed(1)}${suffix}`
 }
 
+/** Keeps two decimals, unlike `formatNumber`: 61.25 kg must not read as 61.3 kg. */
+export function formatWeight(kg: number | null | undefined): string {
+  if (kg == null) return EMPTY
+  return `${Number(kg.toFixed(2))} kg`
+}
+
 export function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1).replace(/_/g, ' ')
 }

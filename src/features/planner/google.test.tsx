@@ -13,7 +13,13 @@ const calendars: GoogleCalendar[] = [
   { id: 'work', summary: 'Trabajo', primary: false, access_role: 'writer', writable: true },
 ]
 
-const disconnected: GoogleStatus = { connected: false, calendar_id: null, last_synced_at: null }
+const disconnected: GoogleStatus = {
+  connected: false,
+  calendar_id: null,
+  last_synced_at: null,
+  needs_reconnect: false,
+  last_sync_error: null,
+}
 const LAST_SYNC = '2026-11-20T14:30:00Z'
 
 function mockAgenda(status: GoogleStatus) {
@@ -52,7 +58,7 @@ describe('google calendar panel', () => {
   })
 
   it('preselects the linked calendar and shows the last sync', async () => {
-    mockAgenda({ connected: true, calendar_id: 'primary', last_synced_at: LAST_SYNC })
+    mockAgenda({ ...disconnected, connected: true, calendar_id: 'primary', last_synced_at: LAST_SYNC })
     server.use(http.get(apiUrl('/planner/google/calendars'), () => HttpResponse.json(calendars)))
     renderApp({ route: '/settings' })
 
@@ -65,7 +71,7 @@ describe('google calendar panel', () => {
 
   it('chooses a writable calendar, syncs now and refreshes the status', async () => {
     let selected: unknown
-    const status = mockAgenda({ connected: true, calendar_id: 'work', last_synced_at: null })
+    const status = mockAgenda({ ...disconnected, connected: true, calendar_id: 'work', last_synced_at: null })
     server.use(
       http.get(apiUrl('/planner/google/calendars'), () => HttpResponse.json(calendars)),
       http.put(apiUrl('/planner/google/calendar'), async ({ request }) => {
@@ -145,7 +151,7 @@ describe('google connection alert on the agenda', () => {
   })
 
   it('stays hidden when Google Calendar is connected', async () => {
-    const status = mockAgenda({ connected: true, calendar_id: 'primary', last_synced_at: LAST_SYNC })
+    const status = mockAgenda({ ...disconnected, connected: true, calendar_id: 'primary', last_synced_at: LAST_SYNC })
     renderApp({ route: '/planner/agenda' })
 
     await waitFor(() => expect(status.statusCalls()).toBeGreaterThanOrEqual(1))

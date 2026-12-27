@@ -13,6 +13,10 @@ export const gymRoutes: RouteObject = {
     { path: 'routines', lazy: lazyPage(() => import('./pages/RoutinesPage'), (m) => m.RoutinesPage) },
     { path: 'routines/new', lazy: lazyPage(() => import('./pages/RoutineEditorPage'), (m) => m.RoutineEditorPage) },
     { path: 'routines/:routineId', lazy: lazyPage(() => import('./pages/RoutineEditorPage'), (m) => m.RoutineEditorPage) },
+    {
+      path: 'exercises/:exerciseId/history',
+      lazy: lazyPage(() => import('./pages/ExerciseHistoryPage'), (m) => m.ExerciseHistoryPage),
+    },
     { path: 'exercises', lazy: lazyPage(() => import('./pages/ExercisesPage'), (m) => m.ExercisesPage) },
   ],
 }

@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { axisProps, gridProps, SERIES, tooltipStyle } from './chartTheme'
+import { axisProps, gridProps, SERIES, tooltipStyle } from '@/shared/ui/charts/chartTheme'
 
 export interface BarPoint {
   x: string

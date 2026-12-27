@@ -789,6 +789,118 @@
         }
       }
     },
+    "/gym/exercises/{exercise_id}/history": {
+      "get": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Completed sets (weights, intervals...) per session, newest first",
+        "operationId": "get_exercise_history_gym_exercises__exercise_id__history_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Exercise Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseHistoryEntryRead"
+                  },
+                  "title": "Response Get Exercise History Gym Exercises  Exercise Id  History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/gym/exercises/{exercise_id}/photo": {
       "put": {
         "tags": [
@@ -1542,6 +1654,112 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionExerciseRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gym/sessions/{session_id}/weight-suggestions": {
+      "get": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Routine weights the user outgrew in this session (nothing changes until accepted)",
+        "operationId": "list_weight_suggestions_gym_sessions__session_id__weight_suggestions_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WeightSuggestionRead"
+                  },
+                  "title": "Response List Weight Suggestions Gym Sessions  Session Id  Weight Suggestions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gym/session-exercises/{session_exercise_id}/weight-suggestion/accept": {
+      "post": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Accept the suggested weight as the routine exercise's new target",
+        "operationId": "accept_weight_suggestion_gym_session_exercises__session_exercise_id__weight_suggestion_accept_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Session Exercise Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineExerciseRead"
                 }
               }
             }
@@ -4563,6 +4781,7 @@
           "planner"
         ],
         "summary": "Pull Google changes into the planner, then push local ones",
+        "description": "Runs the same sync as the automatic one. Responds 409 when a sync for this user is already running (retry later). Progress is saved as it goes, so a failure keeps what was already synced; the error is reported in `/planner/google/status`.",
         "operationId": "google_sync_planner_google_sync_post",
         "responses": {
           "200": {
@@ -5764,6 +5983,39 @@
         ],
         "title": "ExerciseCreate"
       },
+      "ExerciseHistoryEntryRead": {
+        "properties": {
+          "session_exercise_id": {
+            "type": "integer",
+            "title": "Session Exercise Id"
+          },
+          "session_id": {
+            "type": "integer",
+            "title": "Session Id"
+          },
+          "scheduled_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Scheduled Date"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseSetRead"
+            },
+            "type": "array",
+            "title": "Sets",
+            "description": "Completed sets only."
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_exercise_id",
+          "session_id",
+          "scheduled_date",
+          "sets"
+        ],
+        "title": "ExerciseHistoryEntryRead"
+      },
       "ExerciseRead": {
         "properties": {
           "id": {
@@ -6376,13 +6628,32 @@
             ],
             "title": "Last Synced At",
             "description": "When the last successful sync ran"
+          },
+          "needs_reconnect": {
+            "type": "boolean",
+            "title": "Needs Reconnect",
+            "description": "Google rejected the stored consent; automatic syncs are paused until the user connects Google again"
+          },
+          "last_sync_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync Error",
+            "description": "Why the last sync failed; null after a successful sync"
           }
         },
         "type": "object",
         "required": [
           "connected",
           "calendar_id",
-          "last_synced_at"
+          "last_synced_at",
+          "needs_reconnect",
+          "last_sync_error"
         ],
         "title": "GoogleStatusRead"
       },
@@ -8691,6 +8962,42 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WeightSuggestionRead": {
+        "properties": {
+          "session_exercise_id": {
+            "type": "integer",
+            "title": "Session Exercise Id"
+          },
+          "exercise_id": {
+            "type": "integer",
+            "title": "Exercise Id"
+          },
+          "current_weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Weight Kg",
+            "description": "Target weight in the routine; null when it has none yet."
+          },
+          "suggested_weight_kg": {
+            "type": "number",
+            "title": "Suggested Weight Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_exercise_id",
+          "exercise_id",
+          "current_weight_kg",
+          "suggested_weight_kg"
+        ],
+        "title": "WeightSuggestionRead"
       },
       "WorkoutSessionCreate": {
         "properties": {

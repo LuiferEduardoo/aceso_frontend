@@ -5,7 +5,7 @@ import { localInputToIso, toLocalInput } from '@/shared/lib/dates'
 import { Button, Card, EmptyState, Input, QueryBoundary, Select } from '@/shared/ui'
 import { MAX_SAMPLE_RANGE_DAYS, SAMPLE_METRIC_LABELS, SAMPLE_METRICS, type DateTimeRange, type HealthSource, type SampleMetric } from '../api/types'
 import { useSamples } from '../hooks/useHealth'
-import { TimeLineChart } from './charts/TimeLineChart'
+import { TimeLineChart } from '@/shared/ui/charts/TimeLineChart'
 
 const METRIC_OPTIONS = SAMPLE_METRICS.map((value) => ({ value, label: SAMPLE_METRIC_LABELS[value] }))
 

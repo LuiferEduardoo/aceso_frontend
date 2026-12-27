@@ -7,7 +7,7 @@ import { Card, DataTable, EmptyState, QueryBoundary, type Column } from '@/share
 import { HEALTH_SOURCE_LABELS, type DailySummary, type HealthSource } from '../api/types'
 import { useDailySummaries } from '../hooks/useHealth'
 import { DailyBarChart } from './charts/DailyBarChart'
-import { TimeLineChart } from './charts/TimeLineChart'
+import { TimeLineChart } from '@/shared/ui/charts/TimeLineChart'
 
 const COLUMNS: Column<DailySummary>[] = [
   { header: 'Día', cell: (s) => formatDate(s.day) },

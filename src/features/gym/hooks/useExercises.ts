@@ -1,10 +1,25 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { exercisesApi } from '../api/exercisesApi'
-import type { Exercise, ExerciseCreate, ExerciseUpdate } from '../api/types'
+import type { Exercise, ExerciseCreate, ExerciseUpdate, HistoryFilters } from '../api/types'
 import { gymKeys } from './queryKeys'
 
 export function useExercises() {
   return useQuery({ queryKey: gymKeys.exercises(), queryFn: exercisesApi.list })
+}
+
+export const HISTORY_PAGE_SIZE = 20
+
+/** Completed sets of an exercise, newest session first, loaded page by page. */
+export function useExerciseHistory(exerciseId: number, filters: HistoryFilters) {
+  return useInfiniteQuery({
+    queryKey: gymKeys.exerciseHistory(exerciseId, filters),
+    queryFn: ({ pageParam }) =>
+      exercisesApi.history(exerciseId, { ...filters, limit: HISTORY_PAGE_SIZE, offset: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, pages) =>
+      lastPage.length < HISTORY_PAGE_SIZE ? undefined : pages.length * HISTORY_PAGE_SIZE,
+    select: (data) => data.pages.flat(),
+  })
 }
 
 function useInvalidateExercises() {

@@ -4,7 +4,9 @@ import type {
   ExerciseSet,
   ExerciseSetInput,
   ExerciseSetUpdate,
+  RoutineExercise,
   SessionExercise,
+  WeightSuggestion,
   WorkoutSession,
   WorkoutSessionCreate,
   WorkoutSessionUpdate,
@@ -31,6 +33,14 @@ export const sessionsApi = {
       }),
     )
   },
+  weightSuggestions: (id: number): Promise<WeightSuggestion[]> =>
+    unwrap(api.GET('/gym/sessions/{session_id}/weight-suggestions', byId(id))),
+  acceptWeightSuggestion: (sessionExerciseId: number): Promise<RoutineExercise> =>
+    unwrap(
+      api.POST('/gym/session-exercises/{session_exercise_id}/weight-suggestion/accept', {
+        params: { path: { session_exercise_id: sessionExerciseId } },
+      }),
+    ),
   addSet: (sessionExerciseId: number, body: ExerciseSetInput): Promise<ExerciseSet> =>
     unwrap(
       api.POST('/gym/session-exercises/{session_exercise_id}/sets', {

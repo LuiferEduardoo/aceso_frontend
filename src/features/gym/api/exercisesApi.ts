@@ -1,11 +1,13 @@
 import { api, unwrap } from '@/shared/api/client'
-import type { Exercise, ExerciseCreate, ExerciseUpdate } from './types'
+import type { Exercise, ExerciseCreate, ExerciseHistoryEntry, ExerciseUpdate, HistoryFilters } from './types'
 
 const byId = (id: number) => ({ params: { path: { exercise_id: id } } })
 
 export const exercisesApi = {
   list: (): Promise<Exercise[]> => unwrap(api.GET('/gym/exercises')),
   get: (id: number): Promise<Exercise> => unwrap(api.GET('/gym/exercises/{exercise_id}', byId(id))),
+  history: (id: number, query: HistoryFilters & { limit: number; offset: number }): Promise<ExerciseHistoryEntry[]> =>
+    unwrap(api.GET('/gym/exercises/{exercise_id}/history', { params: { path: { exercise_id: id }, query } })),
   create: (body: ExerciseCreate): Promise<Exercise> => unwrap(api.POST('/gym/exercises', { body })),
   update: (id: number, body: ExerciseUpdate): Promise<Exercise> =>
     unwrap(api.PATCH('/gym/exercises/{exercise_id}', { ...byId(id), body })),

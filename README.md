@@ -66,7 +66,7 @@ src/
                 MonthCalendar, MonthNavigator…
   features/
     auth/       login, register, AuthProvider/useAuth
-    gym/        exercises (+ photos), routines (ordered targets, apply to date), sessions calendar & detail (sets, intervals)
+    gym/        exercises (+ photos, per-exercise history), routines (ordered targets, apply to date), sessions calendar & detail (sets, intervals, weight suggestions)
     running/    plans + planned runs, schedule, activity linking, activities, Strava
     health/     dashboard: summaries table/charts, samples chart, sleep, Garmin, JSON ingest
     planner/    agenda month view, habits (check-ins, streak stats), tasks, events, Google Calendar
@@ -84,11 +84,12 @@ Cross-cutting behavior:
 
 - **Auth**: the access JWT lives in memory only; the session itself is the backend's rotating refresh token in an httpOnly cookie. On page load `AuthProvider` calls `POST /auth/refresh` once and the route guards show a loading screen (`status: 'loading'`) until it answers, so a reload keeps the user signed in. The client adds `Authorization: Bearer …` to non-auth calls; on a 401 it runs one shared refresh (concurrent 401s wait for the same request) and retries the original request once with the new token. If the refresh is rejected the token is cleared, the query cache dropped and the guards redirect to `/login`. A timer also refreshes about 60 s before the token expires (scheduled from `exp - iat`, so device clock skew does not matter). `signOut()` calls `POST /auth/logout` (revokes the session and clears the cookie) and ends the session locally.
 - **Errors**: both `{"detail": "msg"}` and FastAPI's `{"detail": [{loc, msg}]}` become one `ApiError` with `status`, a readable `message` and `fieldErrors`.
+- **Weight suggestions**: when a session created from a routine has at least 2 completed sets above the planned weight, its card asks whether to update the routine. Declines are not stored by the backend; they are kept in `localStorage` per session exercise and suggested weight.
 - **Validation**: zod schemas mirror backend limits (name lengths, password 8–128, RPE 1–10, interval needs duration or distance, set needs a metric, planned run date within plan, ranges ≤ 366 days, samples & Garmin sync ≤ 31 days, photos JPEG/PNG/WebP ≤ 5 MB).
 
 ## Testing
 
-Behavior-first tests with MSW mocking the backend: error normalization, client middleware (bearer, 401 handling), the auth flow (form-urlencoded login, in-memory token, session restore on reload, 401 → refresh → retry with single-flight refresh, proactive refresh, logout), exercise creation/conflict, plan creation with validation, the health dashboard, and the planner (habit check-ins, tasks, agenda, events, Google Calendar connect/sync).
+Behavior-first tests with MSW mocking the backend: error normalization, client middleware (bearer, 401 handling), the auth flow (form-urlencoded login, in-memory token, session restore on reload, 401 → refresh → retry with single-flight refresh, proactive refresh, logout), exercise creation/conflict, weight suggestions, exercise history, plan creation with validation, the health dashboard, and the planner (habit check-ins, tasks, agenda, events, Google Calendar connect/sync).
 
 ## Known backend gaps
 

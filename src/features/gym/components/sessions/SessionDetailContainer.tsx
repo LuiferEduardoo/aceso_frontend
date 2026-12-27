@@ -4,11 +4,18 @@ import { formatDate, formatDateTime } from '@/shared/lib/format'
 import { Badge, Button, Card, ConfirmButton, EmptyState, ErrorMessage, Modal, QueryBoundary } from '@/shared/ui'
 import { SESSION_STATUS_LABELS, exerciseOptionLabel, type ExerciseSet, type ExerciseSetInput } from '../../api/types'
 import { useExercises } from '../../hooks/useExercises'
-import { useDeleteSession, useSession, useSessionMutations } from '../../hooks/useSessions'
+import {
+  useDeleteSession,
+  useSession,
+  useSessionMutations,
+  useToggleSetCompleted,
+  useWeightSuggestions,
+} from '../../hooks/useSessions'
 import { AddExerciseForm } from './AddExerciseForm'
 import { SessionExerciseCard } from './SessionExerciseCard'
 import { SessionHeaderForm } from './SessionHeaderForm'
 import { SetForm } from './SetForm'
+import { WeightSuggestionContainer } from './WeightSuggestionContainer'
 
 type SetEditing = { sessionExerciseId: number; set?: ExerciseSet } | null
 
@@ -17,6 +24,8 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
   const session = useSession(sessionId)
   const exercises = useExercises()
   const mutations = useSessionMutations(sessionId)
+  const toggleSet = useToggleSetCompleted(sessionId)
+  const suggestions = useWeightSuggestions(sessionId, session.data?.routine_id != null)
   const removeSession = useDeleteSession()
   const [setEditing, setSetEditing] = useState<SetEditing>(null)
 
@@ -37,7 +46,12 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
   }
 
   const actionError =
-    mutations.update.error ?? mutations.addExercise.error ?? mutations.removeExercise.error ?? mutations.removeSet.error ?? removeSession.error
+    mutations.update.error ??
+    mutations.addExercise.error ??
+    mutations.removeExercise.error ??
+    mutations.removeSet.error ??
+    toggleSet.error ??
+    removeSession.error
 
   return (
     <QueryBoundary query={session}>
@@ -76,6 +90,7 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
           </div>
 
           <ErrorMessage error={actionError} />
+          <ErrorMessage error={suggestions.error} title="No se pudieron cargar las sugerencias de peso" />
 
           <Card title="Detalles">
             <SessionHeaderForm session={data} pending={mutations.update.isPending} onSubmit={(body) => mutations.update.mutate(body)} />
@@ -95,6 +110,14 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
                   key={item.id}
                   item={item}
                   name={names.get(item.exercise_id) ?? `Ejercicio #${item.exercise_id}`}
+                  notice={
+                    <WeightSuggestionContainer
+                      sessionId={sessionId}
+                      sessionExerciseId={item.id}
+                      suggestion={suggestions.data?.find((s) => s.session_exercise_id === item.id)}
+                    />
+                  }
+                  onToggleSet={(set, completed) => toggleSet.mutate({ setId: set.id, completed })}
                   onAddSet={() => setSetEditing({ sessionExerciseId: item.id })}
                   onEditSet={(set) => setSetEditing({ sessionExerciseId: item.id, set })}
                   onDeleteSet={(set) => mutations.removeSet.mutate(set.id)}

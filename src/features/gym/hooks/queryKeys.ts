@@ -1,4 +1,5 @@
 import type { DateRange } from '@/shared/lib/dates'
+import type { HistoryFilters } from '../api/types'
 
 export const gymKeys = {
   all: ['gym'] as const,
@@ -9,4 +10,8 @@ export const gymKeys = {
   sessions: () => [...gymKeys.all, 'sessions'] as const,
   sessionRange: (range: DateRange) => [...gymKeys.sessions(), 'range', range.from, range.to] as const,
   session: (id: number) => [...gymKeys.sessions(), 'detail', id] as const,
+  // Both derive from logged sets, so they live under `sessions` and refresh with any session change.
+  weightSuggestions: (sessionId: number) => [...gymKeys.sessions(), 'weight-suggestions', sessionId] as const,
+  exerciseHistory: (exerciseId: number, filters: HistoryFilters) =>
+    [...gymKeys.sessions(), 'exercise-history', exerciseId, filters.from ?? null, filters.to ?? null] as const,
 }
