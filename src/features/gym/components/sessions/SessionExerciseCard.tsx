@@ -7,6 +7,8 @@ import { SetTable } from './SetTable'
 interface SessionExerciseCardProps {
   item: SessionExercise
   name: string
+  /** Pictures of the exercise, rendered first. */
+  media?: ReactNode
   /** Rendered above the sets, e.g. the weight suggestion prompt. */
   notice?: ReactNode
   onAddSet: () => void
@@ -19,6 +21,7 @@ interface SessionExerciseCardProps {
 export function SessionExerciseCard({
   item,
   name,
+  media,
   notice,
   onAddSet,
   onToggleSet,
@@ -45,6 +48,7 @@ export function SessionExerciseCard({
         </>
       }
     >
+      {media}
       {item.notes && <p className="mb-2 text-sm text-ink-muted">{item.notes}</p>}
       {notice}
       {item.sets.length === 0 ? (

@@ -11,6 +11,7 @@ import {
   useToggleSetCompleted,
   useWeightSuggestions,
 } from '../../hooks/useSessions'
+import { AnimationDisclosure } from '../catalog/AnimationDisclosure'
 import { AddExerciseForm } from './AddExerciseForm'
 import { SessionExerciseCard } from './SessionExerciseCard'
 import { SessionHeaderForm } from './SessionHeaderForm'
@@ -29,7 +30,7 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
   const removeSession = useDeleteSession()
   const [setEditing, setSetEditing] = useState<SetEditing>(null)
 
-  const names = useMemo(() => new Map((exercises.data ?? []).map((e) => [e.id, e.name])), [exercises.data])
+  const exercisesById = useMemo(() => new Map((exercises.data ?? []).map((e) => [e.id, e])), [exercises.data])
   const options = (exercises.data ?? []).map((e) => ({ value: String(e.id), label: exerciseOptionLabel(e) }))
   const setMutation = setEditing?.set ? mutations.updateSet : mutations.addSet
 
@@ -109,7 +110,8 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
                 <SessionExerciseCard
                   key={item.id}
                   item={item}
-                  name={names.get(item.exercise_id) ?? `Ejercicio #${item.exercise_id}`}
+                  name={exercisesById.get(item.exercise_id)?.name ?? `Ejercicio #${item.exercise_id}`}
+                  media={<AnimationDisclosure exercise={exercisesById.get(item.exercise_id)} />}
                   notice={
                     <WeightSuggestionContainer
                       sessionId={sessionId}

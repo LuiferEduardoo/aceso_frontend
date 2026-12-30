@@ -8,6 +8,7 @@ import {
   useUpdateExercise,
   useUploadExercisePhoto,
 } from '../../hooks/useExercises'
+import { CatalogLinkManager } from '../catalog/CatalogLinkManager'
 import { ExerciseForm } from './ExerciseForm'
 import { ExerciseList } from './ExerciseList'
 import { ExercisePhotoManager } from './ExercisePhotoManager'
@@ -86,7 +87,10 @@ export function ExercisesContainer() {
           onCancel={close}
         >
           {current ? (
-            <ExercisePhotoManager exercise={current} />
+            <>
+              <ExercisePhotoManager exercise={current} />
+              <CatalogLinkManager exercise={current} />
+            </>
           ) : (
             <ExercisePhotoPicker file={newPhoto} onChange={setNewPhoto} />
           )}

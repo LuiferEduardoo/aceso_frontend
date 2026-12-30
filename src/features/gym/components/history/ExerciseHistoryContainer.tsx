@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Button, Card, EmptyState, ErrorMessage, QueryBoundary } from '@/shared/ui'
 import type { HistoryFilters } from '../../api/types'
 import { useExerciseHistory, useExercises } from '../../hooks/useExercises'
+import { AnimationDisclosure } from '../catalog/AnimationDisclosure'
 import { HistoryEntryList } from './HistoryEntryList'
 import { HistoryFiltersForm } from './HistoryFiltersForm'
 import { WeightHistoryChart } from './WeightHistoryChart'
@@ -12,7 +13,8 @@ export function ExerciseHistoryContainer({ exerciseId }: { exerciseId: number })
   const exercises = useExercises()
   const history = useExerciseHistory(exerciseId, filters)
 
-  const name = exercises.data?.find((e) => e.id === exerciseId)?.name ?? `Ejercicio #${exerciseId}`
+  const exercise = exercises.data?.find((e) => e.id === exerciseId)
+  const name = exercise?.name ?? `Ejercicio #${exerciseId}`
   const filtered = Boolean(filters.from || filters.to)
   // A failed "load more" must not replace the entries already on screen.
   const firstLoad = { isPending: history.isPending, data: history.data, error: history.data ? null : history.error }
@@ -23,6 +25,7 @@ export function ExerciseHistoryContainer({ exerciseId }: { exerciseId: number })
         ← Ejercicios
       </Link>
       <Card title={`Historial de ${name}`}>
+        <AnimationDisclosure exercise={exercise} />
         <HistoryFiltersForm onChange={setFilters} />
         <QueryBoundary query={firstLoad}>
           {(entries) =>

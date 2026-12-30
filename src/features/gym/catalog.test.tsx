@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '@/test/renderApp'
 import { apiUrl, server } from '@/test/server'
-import type { CatalogEntry, CatalogImages, CatalogItem, Exercise } from './api/types'
+import type { CatalogEntry, CatalogImages, CatalogItem, Exercise, WorkoutSession } from './api/types'
 
 const images = (id: string): CatalogImages => ({
   thumb_url: `/gym/catalog/${id}/images/1.2.0/thumb.webp`,
@@ -256,5 +256,115 @@ describe('exercise animation', () => {
     openEntry({ ...curl, images: null })
     expect(await screen.findByRole('heading', { name: 'Curl con barra' })).toBeInTheDocument()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
+})
+
+describe('catalog images on own exercises', () => {
+  /** One exercise whose PATCH is applied and recorded. */
+  function mockExercise(initial: Exercise) {
+    let current = initial
+    const patches: unknown[] = []
+    server.use(
+      http.get(apiUrl('/gym/exercises'), () => HttpResponse.json([current])),
+      http.patch(apiUrl('/gym/exercises/7'), async ({ request }) => {
+        const patch = (await request.json()) as { catalog_id: string | null }
+        patches.push(patch)
+        current = { ...current, catalog_id: patch.catalog_id, catalog_images: patch.catalog_id ? images(patch.catalog_id) : null }
+        return HttpResponse.json(current)
+      }),
+    )
+    return patches
+  }
+
+  async function openEditor() {
+    const app = renderApp({ route: '/gym/exercises' })
+    await app.user.click(await screen.findByRole('button', { name: 'Editar' }))
+    return { ...app, dialog: within(screen.getByRole('dialog', { name: 'Editar ejercicio' })) }
+  }
+
+  it('links, changes and removes the animation without touching anything else', async () => {
+    const patches = mockExercise(exercise)
+    const queries = mockCatalog([curl, item(5)])
+    const { user, dialog } = await openEditor()
+
+    await user.click(dialog.getByRole('button', { name: 'Elegir animación' }))
+    // The search starts from the exercise's own name.
+    expect(dialog.getByLabelText('Buscar en el catálogo')).toHaveValue('Curl viejo')
+    await waitFor(() => expect(queries[0]).toMatchObject({ q: 'Curl viejo' }))
+    await user.clear(dialog.getByLabelText('Buscar en el catálogo'))
+    await user.type(dialog.getByLabelText('Buscar en el catálogo'), 'curl{Enter}')
+    await waitFor(() => expect(queries.at(-1)).toMatchObject({ q: 'curl' }))
+    expect(patches).toEqual([]) // Enter searches, it does not save the exercise form
+
+    await user.click(await dialog.findByRole('button', { name: 'Usar Curl con barra' }))
+    expect(await dialog.findByAltText('Animación de Curl viejo')).toBeInTheDocument()
+    expect(dialog.queryByLabelText('Buscar en el catálogo')).not.toBeInTheDocument()
+
+    await user.click(dialog.getByRole('button', { name: 'Cambiar animación' }))
+    expect(await dialog.findByText('Actual')).toBeInTheDocument()
+    await user.click(dialog.getByRole('button', { name: 'Usar Ejercicio 5' }))
+    await waitFor(() =>
+      expect(dialog.getByAltText('Animación de Curl viejo')).toHaveAttribute('src', apiUrl(images('wger-5').animation_url as string)),
+    )
+    await user.click(dialog.getByRole('button', { name: 'Quitar animación' }))
+    expect(await dialog.findByRole('button', { name: 'Elegir animación' })).toBeInTheDocument()
+    expect(patches).toEqual([{ catalog_id: 'wger-91' }, { catalog_id: 'wger-5' }, { catalog_id: null }])
+  })
+
+  it('reports a failed link and keeps the picker open', async () => {
+    mockExercise(exercise)
+    mockCatalog([curl])
+    server.use(http.patch(apiUrl('/gym/exercises/7'), () => HttpResponse.json({ detail: 'Unknown catalog_id' }, { status: 422 })))
+    const { user, dialog } = await openEditor()
+    await user.click(dialog.getByRole('button', { name: 'Elegir animación' }))
+    await user.click(await dialog.findByRole('button', { name: 'Usar Curl con barra' }))
+    expect(await dialog.findByText('Unknown catalog_id')).toBeInTheDocument()
+    expect(dialog.getByRole('button', { name: 'Usar Curl con barra' })).toBeEnabled()
+  })
+
+  it('prefers the own photo, then the catalog thumbnail, then the initial', async () => {
+    const photo: Exercise = { ...linked, id: 1, name: 'Con foto', image_url: '/gym/exercises/1/photo' }
+    const lostPhoto: Exercise = { ...linked, id: 2, name: 'Foto perdida', image_url: '/gym/exercises/2/photo' }
+    server.use(
+      http.get(apiUrl('/gym/exercises'), () => HttpResponse.json([photo, lostPhoto, linked, { ...exercise, id: 3, name: 'Zancada' }])),
+      http.get(apiUrl('/gym/exercises/1/photo'), () => HttpResponse.arrayBuffer(new ArrayBuffer(4), { headers: { 'Content-Type': 'image/png' } })),
+      http.get(apiUrl('/gym/exercises/2/photo'), () => HttpResponse.json({ detail: 'x' }, { status: 404 })),
+    )
+    renderApp({ route: '/gym/exercises' })
+    expect(await screen.findByAltText('Foto de Con foto')).toBeInTheDocument()
+    expect(screen.queryByAltText('Ilustración de Con foto')).not.toBeInTheDocument()
+    expect(await screen.findByAltText('Ilustración de Foto perdida')).toBeInTheDocument()
+
+    const thumbnail = screen.getByAltText('Ilustración de Curl viejo')
+    expect(thumbnail).toHaveAttribute('src', apiUrl(curl.images?.thumb_url as string))
+    fireEvent.error(thumbnail)
+    expect(screen.queryByAltText('Ilustración de Curl viejo')).not.toBeInTheDocument()
+    expect(screen.getByText('C')).toBeInTheDocument()
+    expect(screen.getByText('Z')).toBeInTheDocument()
+  })
+
+  it('shows the animation in a session only on demand', async () => {
+    const session: WorkoutSession = {
+      id: 3, scheduled_date: '2026-10-09', status: 'planned', routine_id: null, started_at: null, finished_at: null,
+      notes: null, created_at: '2026-10-01T10:00:00Z',
+      exercises: [
+        { id: 30, exercise_id: 7, position: 1, notes: null, sets: [] },
+        { id: 31, exercise_id: 8, position: 2, notes: null, sets: [] },
+      ],
+    }
+    server.use(
+      http.get(apiUrl('/gym/exercises'), () => HttpResponse.json([linked, { ...exercise, id: 8, name: 'Sin imagen' }])),
+      http.get(apiUrl('/gym/sessions/3'), () => HttpResponse.json(session)),
+    )
+    const { user } = renderApp({ route: '/gym/sessions/3' })
+    // Only the exercise with images offers it.
+    const toggle = await screen.findByRole('button', { name: 'Ver animación' })
+    expect(screen.getByAltText('Ilustración de Curl viejo')).toBeInTheDocument()
+    expect(screen.queryByAltText('Animación de Curl viejo')).not.toBeInTheDocument()
+
+    await user.click(toggle)
+    expect(screen.getByAltText('Animación de Curl viejo')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ocultar animación' }))
+    expect(screen.queryByAltText('Animación de Curl viejo')).not.toBeInTheDocument()
   })
 })
