@@ -166,6 +166,15 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         ),
       },
       {
+        to: '/planner/resolutions',
+        label: 'Propósitos',
+        icon: (
+          <svg {...iconProps}>
+            <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+          </svg>
+        ),
+      },
+      {
         to: '/planner/events',
         label: 'Eventos',
         icon: (

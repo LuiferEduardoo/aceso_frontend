@@ -10,6 +10,8 @@ export const plannerKeys = {
   tasks: () => [...plannerKeys.all, 'tasks'] as const,
   taskList: (filters: TaskFilters) =>
     [...plannerKeys.tasks(), 'list', filters.status ?? null, filters.due_from ?? null, filters.due_to ?? null] as const,
+  resolutions: () => [...plannerKeys.all, 'resolutions'] as const,
+  resolutionList: (year: number) => [...plannerKeys.resolutions(), 'list', year] as const,
   events: () => [...plannerKeys.all, 'events'] as const,
   eventRange: (range: DateRange) => [...plannerKeys.events(), range.from, range.to] as const,
   google: () => [...plannerKeys.all, 'google'] as const,

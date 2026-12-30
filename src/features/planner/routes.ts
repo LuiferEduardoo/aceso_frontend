@@ -19,6 +19,7 @@ export const plannerRoutes: RouteObject = {
     { path: 'habits', lazy: lazyPage(() => import('./pages/HabitsPage'), (m) => m.HabitsPage) },
     { path: 'habits/:habitId', lazy: lazyPage(() => import('./pages/HabitDetailPage'), (m) => m.HabitDetailPage) },
     { path: 'tasks', lazy: lazyPage(() => import('./pages/TasksPage'), (m) => m.TasksPage) },
+    { path: 'resolutions', lazy: lazyPage(() => import('./pages/ResolutionsPage'), (m) => m.ResolutionsPage) },
     { path: 'events', lazy: lazyPage(() => import('./pages/EventsPage'), (m) => m.EventsPage) },
     // Old links: Google settings moved to the app-level settings page.
     { path: 'settings', Component: RedirectToAppSettings },

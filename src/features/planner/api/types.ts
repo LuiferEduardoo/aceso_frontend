@@ -68,6 +68,17 @@ export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
   high: 'Alta',
 }
 
+export type Resolution = Schemas['ResolutionRead']
+export type ResolutionCreate = Schemas['ResolutionCreate']
+export type ResolutionUpdate = Schemas['ResolutionUpdate']
+export type ResolutionStatus = Schemas['ResolutionStatus']
+
+export const RESOLUTION_STATUS_LABELS: Record<ResolutionStatus, string> = {
+  active: 'En marcha',
+  achieved: 'Cumplido',
+  dropped: 'Dejado',
+}
+
 export type CalendarEvent = Schemas['CalendarEventRead']
 export type CalendarEventCreate = Schemas['CalendarEventCreate']
 export type CalendarEventUpdate = Schemas['CalendarEventUpdate']

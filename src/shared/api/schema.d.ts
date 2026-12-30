@@ -1076,6 +1076,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/planner/resolutions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolutions of a year, or of every year (latest first) */
+        get: operations["list_resolutions_planner_resolutions_get"];
+        put?: never;
+        /** Create Resolution */
+        post: operations["create_resolution_planner_resolutions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/planner/resolutions/{resolution_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Resolution */
+        get: operations["get_resolution_planner_resolutions__resolution_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Resolution */
+        delete: operations["delete_resolution_planner_resolutions__resolution_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Resolution */
+        patch: operations["update_resolution_planner_resolutions__resolution_id__patch"];
+        trace?: never;
+    };
     "/planner/events": {
         parameters: {
             query?: never;
@@ -2311,6 +2348,79 @@ export interface components {
              * @description Link the activity that fulfilled this run (null unlinks)
              */
             completed_activity_id?: number | null;
+        };
+        /** ResolutionCreate */
+        ResolutionCreate: {
+            /** Year */
+            year: number;
+            /** Title */
+            title: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Target Value
+             * @description Measurable goal, e.g. 12 books.
+             */
+            target_value?: number | null;
+            /**
+             * Unit
+             * @description Requires a target_value.
+             */
+            unit?: string | null;
+        };
+        /** ResolutionRead */
+        ResolutionRead: {
+            /** Id */
+            id: number;
+            /** Year */
+            year: number;
+            /** Title */
+            title: string;
+            /** Notes */
+            notes: string | null;
+            status: components["schemas"]["ResolutionStatus"];
+            /** Target Value */
+            target_value: number | null;
+            /** Current Value */
+            current_value: number;
+            /** Unit */
+            unit: string | null;
+            /** Achieved At */
+            achieved_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ResolutionStatus
+         * @enum {string}
+         */
+        ResolutionStatus: "active" | "achieved" | "dropped";
+        /** ResolutionUpdate */
+        ResolutionUpdate: {
+            /** Year */
+            year?: number | null;
+            /** Title */
+            title?: string | null;
+            /** Notes */
+            notes?: string | null;
+            status?: components["schemas"]["ResolutionStatus"] | null;
+            /** Target Value */
+            target_value?: number | null;
+            /**
+             * Current Value
+             * @description Progress so far. Raising it to the target achieves an active resolution, unless `status` is sent too.
+             */
+            current_value?: number | null;
+            /** Unit */
+            unit?: string | null;
         };
         /** RoutineCreate */
         RoutineCreate: {
@@ -5492,6 +5602,165 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_resolutions_planner_resolutions_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolutionRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_resolution_planner_resolutions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolutionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolutionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_resolution_planner_resolutions__resolution_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resolution_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolutionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_resolution_planner_resolutions__resolution_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resolution_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_resolution_planner_resolutions__resolution_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resolution_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolutionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolutionRead"];
                 };
             };
             /** @description Validation Error */
