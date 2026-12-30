@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { formatDate, formatDateTime } from '@/shared/lib/format'
-import { Badge, Button, Card, ConfirmButton, EmptyState, ErrorMessage, Modal, QueryBoundary } from '@/shared/ui'
-import { SESSION_STATUS_LABELS, exerciseOptionLabel, type ExerciseSet, type ExerciseSetInput } from '../../api/types'
+import { Badge, Button, Card, ConfirmButton, EmptyState, ErrorMessage, Modal, QueryBoundary, useCelebrate } from '@/shared/ui'
+import { SESSION_STATUS_LABELS, exerciseOptionLabel, type ExerciseSet, type ExerciseSetInput, type WorkoutSession, type WorkoutSessionUpdate } from '../../api/types'
 import { useExercises } from '../../hooks/useExercises'
 import {
   useDeleteSession,
@@ -17,6 +17,7 @@ import { SessionExerciseCard } from './SessionExerciseCard'
 import { SessionHeaderForm } from './SessionHeaderForm'
 import { SetForm } from './SetForm'
 import { WeightSuggestionContainer } from './WeightSuggestionContainer'
+import { summarizeWorkout } from './workoutSummary'
 
 type SetEditing = { sessionExerciseId: number; set?: ExerciseSet } | null
 
@@ -28,6 +29,7 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
   const toggleSet = useToggleSetCompleted(sessionId)
   const suggestions = useWeightSuggestions(sessionId, session.data?.routine_id != null)
   const removeSession = useDeleteSession()
+  const celebrate = useCelebrate()
   const [setEditing, setSetEditing] = useState<SetEditing>(null)
 
   const exercisesById = useMemo(() => new Map((exercises.data ?? []).map((e) => [e.id, e])), [exercises.data])
@@ -45,6 +47,16 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
     if (setEditing.set) mutations.updateSet.mutate({ setId: setEditing.set.id, body }, { onSuccess: closeSetForm })
     else mutations.addSet.mutate({ sessionExerciseId: setEditing.sessionExerciseId, body }, { onSuccess: closeSetForm })
   }
+
+  /** `current` is the session on screen, so sets ticked a moment ago already count in the summary. */
+  const updateSession = (current: WorkoutSession, body: WorkoutSessionUpdate) =>
+    mutations.update.mutate(body, {
+      onSuccess: (updated) => {
+        // Only finishing the workout is celebrated, not later edits of a completed one.
+        if (current.status === 'completed' || updated.status !== 'completed') return
+        celebrate({ title: '¡Entrenamiento completado!', description: summarizeWorkout(current) })
+      },
+    })
 
   const actionError =
     mutations.update.error ??
@@ -74,10 +86,10 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
             </div>
             <div className="flex flex-wrap gap-2">
               {!data.started_at && (
-                <Button onClick={() => mutations.update.mutate({ started_at: new Date().toISOString() })}>Iniciar</Button>
+                <Button onClick={() => updateSession(data, { started_at: new Date().toISOString() })}>Iniciar</Button>
               )}
               {data.started_at && !data.finished_at && (
-                <Button onClick={() => mutations.update.mutate({ finished_at: new Date().toISOString(), status: 'completed' })}>
+                <Button onClick={() => updateSession(data, { finished_at: new Date().toISOString(), status: 'completed' })}>
                   Finalizar
                 </Button>
               )}
@@ -94,7 +106,7 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
           <ErrorMessage error={suggestions.error} title="No se pudieron cargar las sugerencias de peso" />
 
           <Card title="Detalles">
-            <SessionHeaderForm session={data} pending={mutations.update.isPending} onSubmit={(body) => mutations.update.mutate(body)} />
+            <SessionHeaderForm session={data} pending={mutations.update.isPending} onSubmit={(body) => updateSession(data, body)} />
           </Card>
 
           <Card title="Añadir ejercicio">
