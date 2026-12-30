@@ -39,10 +39,11 @@ export type SetFormOutput = z.output<typeof setSchema>
 
 export const emptyInterval = { duration_s: '', distance_m: '', speed: '', incline_pct: '', level: '' }
 
-export function setToForm(set?: ExerciseSet): SetFormInput {
+/** `defaultWeight` only fills a new set: an existing one keeps its own weight, even when empty. */
+export function setToForm(set?: ExerciseSet, defaultWeight?: number | null): SetFormInput {
   return {
     reps: numberToInput(set?.reps),
-    weight_kg: numberToInput(set?.weight_kg),
+    weight_kg: numberToInput(set ? set.weight_kg : defaultWeight),
     added_weight_kg: numberToInput(set?.added_weight_kg),
     duration_s: numberToInput(set?.duration_s),
     distance_m: numberToInput(set?.distance_m),

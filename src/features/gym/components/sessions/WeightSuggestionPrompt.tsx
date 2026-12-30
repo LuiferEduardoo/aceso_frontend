@@ -3,6 +3,24 @@ import { formatWeight } from '@/shared/lib/format'
 import { Button } from '@/shared/ui'
 import type { WeightSuggestion } from '../../api/types'
 
+/** What accepting changes depends on where the weight lives: the routine, or the exercise itself. */
+const COPY: Record<WeightSuggestion['target'], Record<'raise' | 'initial' | 'missing' | 'raiseEffect' | 'initialEffect', string>> = {
+  routine: {
+    raise: '¿Actualizar el peso en la rutina?',
+    initial: '¿Guardar un peso inicial en la rutina?',
+    missing: 'La rutina aún no tiene peso para este ejercicio.',
+    raiseEffect: 'Se usará la próxima vez que apliques la rutina; esta sesión no cambia.',
+    initialEffect: 'Se usará la próxima vez que apliques la rutina; esta sesión no cambia.',
+  },
+  exercise: {
+    raise: '¿Actualizar el peso del ejercicio?',
+    initial: '¿Guardar un peso inicial para este ejercicio?',
+    missing: 'Este ejercicio aún no tiene un peso de trabajo.',
+    raiseEffect: 'También subirán las series ya planificadas con el peso anterior en sesiones posteriores; esta sesión no cambia.',
+    initialEffect: 'Será su peso de trabajo a partir de ahora; esta sesión no cambia.',
+  },
+}
+
 interface WeightSuggestionPromptProps {
   suggestion: WeightSuggestion
   pending: boolean
@@ -14,6 +32,7 @@ export function WeightSuggestionPrompt({ suggestion, pending, onAccept, onDeclin
   const titleId = useId()
   const current = suggestion.current_weight_kg
   const suggested = formatWeight(suggestion.suggested_weight_kg)
+  const copy = COPY[suggestion.target]
 
   return (
     <div
@@ -23,12 +42,12 @@ export function WeightSuggestionPrompt({ suggestion, pending, onAccept, onDeclin
     >
       <div role="status" className="min-w-0 flex-1 basis-60">
         <p id={titleId} className="font-semibold text-brand-ink">
-          {current === null ? '¿Guardar un peso inicial en la rutina?' : '¿Actualizar el peso en la rutina?'}
+          {current === null ? copy.initial : copy.raise}
         </p>
         <p className="mt-0.5">
           {current === null ? (
             <>
-              La rutina aún no tiene peso para este ejercicio. Peso sugerido: <strong>{suggested}</strong>.
+              {copy.missing} Peso sugerido: <strong>{suggested}</strong>.
             </>
           ) : (
             <>
@@ -37,7 +56,7 @@ export function WeightSuggestionPrompt({ suggestion, pending, onAccept, onDeclin
           )}
         </p>
         <p className="mt-0.5 text-ink-soft">
-          Completaste al menos 2 series con ese peso o más. Se usará la próxima vez que apliques la rutina; esta sesión no cambia.
+          Completaste al menos 2 series con ese peso o más. {current === null ? copy.initialEffect : copy.raiseEffect}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

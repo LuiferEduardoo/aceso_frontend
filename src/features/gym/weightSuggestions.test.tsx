@@ -14,6 +14,7 @@ const exercise = {
   exercise_type: 'compound',
   instructions: null,
   image_url: null,
+  working_weight_kg: null,
   catalog_id: null,
   catalog_images: null,
   created_at: '2026-10-01T10:00:00Z',
@@ -39,6 +40,7 @@ function makeSet(id: number, overrides: Partial<ExerciseSet> = {}): ExerciseSet 
 const suggestion: WeightSuggestion = {
   session_exercise_id: 30,
   exercise_id: 7,
+  target: 'routine',
   current_weight_kg: 60,
   suggested_weight_kg: 61.25,
 }
@@ -77,13 +79,10 @@ function mockSession({ suggestions = [], routineId = 4 }: { suggestions?: Weight
       const [accepted] = state.suggestions
       state.suggestions = []
       return HttpResponse.json({
-        id: 40,
-        exercise_id: 7,
-        position: 1,
-        target_sets: 3,
-        target_reps: 5,
+        session_exercise_id: accepted.session_exercise_id,
+        exercise_id: accepted.exercise_id,
+        target: accepted.target,
         target_weight_kg: accepted.suggested_weight_kg,
-        notes: null,
       })
     }),
   )
@@ -254,11 +253,57 @@ describe('weight suggestions', () => {
     await waitFor(() => expect(state.suggestionCalls).toBe(4))
   })
 
-  it('does not ask for suggestions in sessions without a routine', async () => {
+  describe('in a session without a routine', () => {
+    const own: WeightSuggestion = { ...suggestion, target: 'exercise' }
+
+    it('asks after completing two sets and updates the exercise', async () => {
+      const state = mockSession({ routineId: null })
+      const { user } = open()
+
+      await user.click(await screen.findByRole('checkbox', { name: 'Serie 1 completada' }))
+      state.suggestions = [own]
+      await user.click(screen.getByRole('checkbox', { name: 'Serie 2 completada' }))
+
+      const prompt = await screen.findByRole('group', { name: '¿Actualizar el peso del ejercicio?' })
+      expect(prompt).toHaveTextContent('Peso actual: 60 kg')
+      expect(prompt).toHaveTextContent(/series ya planificadas con el peso anterior en sesiones posteriores; esta sesión no cambia/)
+      expect(prompt).not.toHaveTextContent(/rutina/i)
+
+      let exerciseCalls = 0
+      server.use(
+        http.get(apiUrl('/gym/exercises'), () => {
+          exerciseCalls += 1
+          return HttpResponse.json([exercise])
+        }),
+      )
+      await user.click(within(prompt).getByRole('button', { name: 'Actualizar a 61.25 kg' }))
+      expect(await screen.findByText(/Ejercicio actualizado: .* 61\.25 kg/)).toBeInTheDocument()
+      expect(state.accepted).toBe(1)
+      await waitFor(() => expect(exerciseCalls).toBe(1))
+    })
+
+    it('offers a first working weight and can keep things as they are', async () => {
+      mockSession({ routineId: null, suggestions: [{ ...own, current_weight_kg: null }] })
+      const { user } = open()
+      const prompt = await screen.findByRole('group', { name: '¿Guardar un peso inicial para este ejercicio?' })
+      expect(prompt).not.toHaveTextContent(/peso anterior/)
+      await user.click(within(prompt).getByRole('button', { name: 'Ahora no' }))
+      expect(screen.getByText('Se mantiene el peso del ejercicio.')).toBeInTheDocument()
+    })
+  })
+
+  it('starts the first set from the working weight, but not the following ones', async () => {
     const state = mockSession({ routineId: null })
-    open()
-    await screen.findByRole('checkbox', { name: 'Serie 1 completada' })
-    expect(screen.getByRole('link', { name: 'Historial de Back squat' })).toHaveAttribute('href', '/gym/exercises/7/history')
-    expect(state.suggestionCalls).toBe(0)
+    state.session.exercises.push({ id: 31, exercise_id: 7, position: 2, notes: null, sets: [] })
+    server.use(http.get(apiUrl('/gym/exercises'), () => HttpResponse.json([{ ...exercise, working_weight_kg: 62.5 }])))
+    const { user } = open()
+    await screen.findAllByRole('link', { name: 'Historial de Back squat' })
+    const [withSets, empty] = screen.getAllByRole('button', { name: 'Añadir serie' })
+
+    await user.click(empty as HTMLElement)
+    expect(within(screen.getByRole('dialog')).getByLabelText('Peso (kg)')).toHaveValue('62.5')
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar' }))
+    await user.click(withSets as HTMLElement)
+    expect(within(screen.getByRole('dialog')).getByLabelText('Peso (kg)')).toHaveValue('')
   })
 })

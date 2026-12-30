@@ -506,7 +506,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Routine weights the user outgrew in this session (nothing changes until accepted) */
+        /** Weights the user outgrew in this session (nothing changes until accepted) */
         get: operations["list_weight_suggestions_gym_sessions__session_id__weight_suggestions_get"];
         put?: never;
         post?: never;
@@ -525,7 +525,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Accept the suggested weight as the routine exercise's new target */
+        /** Accept the suggested weight in the routine or, without one, in the exercise */
         post: operations["accept_weight_suggestion_gym_session_exercises__session_exercise_id__weight_suggestion_accept_post"];
         delete?: never;
         options?: never;
@@ -1276,6 +1276,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptedWeightRead */
+        AcceptedWeightRead: {
+            /** Session Exercise Id */
+            session_exercise_id: number;
+            /** Exercise Id */
+            exercise_id: number;
+            target: components["schemas"]["WeightTarget"];
+            /** Target Weight Kg */
+            target_weight_kg: number;
+        };
         /** ActivityRead */
         ActivityRead: {
             /** Id */
@@ -1740,6 +1750,11 @@ export interface components {
              * @description Technique description.
              */
             instructions?: string | null;
+            /**
+             * Working Weight Kg
+             * @description Usual weight, used when no routine sets one for the exercise.
+             */
+            working_weight_kg?: number | null;
         };
         /** ExerciseHistoryEntryRead */
         ExerciseHistoryEntryRead: {
@@ -1771,6 +1786,11 @@ export interface components {
             exercise_type: components["schemas"]["ExerciseType"];
             /** Instructions */
             instructions: string | null;
+            /**
+             * Working Weight Kg
+             * @description Usual weight, used when no routine sets one for the exercise.
+             */
+            working_weight_kg: number | null;
             /**
              * Image Url
              * @description The user's own photo.
@@ -1881,6 +1901,11 @@ export interface components {
             exercise_type?: components["schemas"]["ExerciseType"] | null;
             /** Instructions */
             instructions?: string | null;
+            /**
+             * Working Weight Kg
+             * @description Usual weight, used when no routine sets one for the exercise.
+             */
+            working_weight_kg?: number | null;
             /**
              * Catalog Id
              * @description Catalog entry that illustrates it (images only; nothing else changes). null unlinks it.
@@ -2748,14 +2773,22 @@ export interface components {
             session_exercise_id: number;
             /** Exercise Id */
             exercise_id: number;
+            /** @description What accepting updates: the session's routine, or the exercise's own working weight when the routine does not plan it. */
+            target: components["schemas"]["WeightTarget"];
             /**
              * Current Weight Kg
-             * @description Target weight in the routine; null when it has none yet.
+             * @description Weight in the target. For an exercise without a working weight, the one reached in its previous session; null when there is none yet.
              */
             current_weight_kg: number | null;
             /** Suggested Weight Kg */
             suggested_weight_kg: number;
         };
+        /**
+         * WeightTarget
+         * @description Where the current weight lives, and so what accepting a suggestion updates.
+         * @enum {string}
+         */
+        WeightTarget: "routine" | "exercise";
         /** WorkoutSessionCreate */
         WorkoutSessionCreate: {
             /**
@@ -4092,7 +4125,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RoutineExerciseRead"];
+                    "application/json": components["schemas"]["AcceptedWeightRead"];
                 };
             };
             /** @description Validation Error */

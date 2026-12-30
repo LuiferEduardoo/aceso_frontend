@@ -46,6 +46,7 @@ const exercise: Exercise = {
   exercise_type: 'isolation',
   instructions: 'A mi manera',
   image_url: null,
+  working_weight_kg: null,
   catalog_id: null,
   catalog_images: null,
   created_at: '2026-10-01T10:00:00Z',

@@ -6,6 +6,8 @@ import { emptyInterval, formToSet, setSchema, setToForm, type SetFormInput, type
 
 interface SetFormProps {
   initial?: ExerciseSet
+  /** Weight a new set starts with. */
+  defaultWeight?: number | null
   pending: boolean
   error: unknown
   onSubmit: (body: ExerciseSetInput) => void
@@ -13,7 +15,7 @@ interface SetFormProps {
 }
 
 /** Presentational set editor, including an intervals sub-editor for cardio work. */
-export function SetForm({ initial, pending, error, onSubmit, onCancel }: SetFormProps) {
+export function SetForm({ initial, defaultWeight, pending, error, onSubmit, onCancel }: SetFormProps) {
   const {
     register,
     control,
@@ -21,7 +23,7 @@ export function SetForm({ initial, pending, error, onSubmit, onCancel }: SetForm
     formState: { errors },
   } = useForm<SetFormInput, unknown, SetFormOutput>({
     resolver: zodResolver(setSchema),
-    defaultValues: setToForm(initial),
+    defaultValues: setToForm(initial, defaultWeight),
   })
   const intervals = useFieldArray({ control, name: 'intervals' })
 

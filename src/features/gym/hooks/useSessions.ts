@@ -103,34 +103,34 @@ export function useToggleSetCompleted(sessionId: number) {
   })
 }
 
-/** Weights the user outgrew in a session. Only sessions created from a routine can have them. */
-export function useWeightSuggestions(sessionId: number, enabled: boolean) {
+/** Weights the user outgrew in a session, compared with its routine or with the exercise's working weight. */
+export function useWeightSuggestions(sessionId: number) {
   return useQuery({
     queryKey: gymKeys.weightSuggestions(sessionId),
     queryFn: () => sessionsApi.weightSuggestions(sessionId),
-    enabled,
-    // Editing the routine also changes them, so never trust a cached list on mount.
+    // Editing the routine or the exercise also changes them, so never trust a cached list on mount.
     staleTime: 0,
   })
 }
 
-/** Raises the weight in the routine; the backend recomputes it from the logged sets. */
+/** Raises the weight in the routine or the exercise; the backend recomputes it from the logged sets. */
 export function useAcceptWeightSuggestion(sessionId: number) {
   const queryClient = useQueryClient()
   const key = gymKeys.weightSuggestions(sessionId)
-  const refetchSuggestions = () => void queryClient.invalidateQueries({ queryKey: key })
   return useMutation({
     mutationFn: (sessionExerciseId: number) => sessionsApi.acceptWeightSuggestion(sessionExerciseId),
-    onSuccess: (_routineExercise, sessionExerciseId) => {
+    onSuccess: (_accepted, sessionExerciseId) => {
       queryClient.setQueryData<WeightSuggestion[]>(key, (list) =>
         list?.filter((s) => s.session_exercise_id !== sessionExerciseId),
       )
-      refetchSuggestions()
-      void queryClient.invalidateQueries({ queryKey: gymKeys.routines() })
+      // Sessions include the suggestions and the later ones whose planned sets may have been raised.
+      for (const queryKey of [gymKeys.sessions(), gymKeys.routines(), gymKeys.exercises()]) {
+        void queryClient.invalidateQueries({ queryKey })
+      }
     },
     onError: (error) => {
-      // 422: the sets or the routine changed and the suggestion no longer applies.
-      if (error instanceof ApiError && error.status === 422) refetchSuggestions()
+      // 422: the sets or the target changed and the suggestion no longer applies.
+      if (error instanceof ApiError && error.status === 422) void queryClient.invalidateQueries({ queryKey: key })
     },
   })
 }

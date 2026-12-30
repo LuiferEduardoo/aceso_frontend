@@ -19,7 +19,7 @@ import { SetForm } from './SetForm'
 import { WeightSuggestionContainer } from './WeightSuggestionContainer'
 import { summarizeWorkout } from './workoutSummary'
 
-type SetEditing = { sessionExerciseId: number; set?: ExerciseSet } | null
+type SetEditing = { sessionExerciseId: number; set?: ExerciseSet; defaultWeight?: number | null } | null
 
 export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
   const navigate = useNavigate()
@@ -27,7 +27,7 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
   const exercises = useExercises()
   const mutations = useSessionMutations(sessionId)
   const toggleSet = useToggleSetCompleted(sessionId)
-  const suggestions = useWeightSuggestions(sessionId, session.data?.routine_id != null)
+  const suggestions = useWeightSuggestions(sessionId)
   const removeSession = useDeleteSession()
   const celebrate = useCelebrate()
   const [setEditing, setSetEditing] = useState<SetEditing>(null)
@@ -132,7 +132,13 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
                     />
                   }
                   onToggleSet={(set, completed) => toggleSet.mutate({ setId: set.id, completed })}
-                  onAddSet={() => setSetEditing({ sessionExerciseId: item.id })}
+                  onAddSet={() =>
+                    setSetEditing({
+                      sessionExerciseId: item.id,
+                      // The first set starts from the working weight; later ones may be warm-ups or drops.
+                      defaultWeight: item.sets.length === 0 ? exercisesById.get(item.exercise_id)?.working_weight_kg : null,
+                    })
+                  }
                   onEditSet={(set) => setSetEditing({ sessionExerciseId: item.id, set })}
                   onDeleteSet={(set) => mutations.removeSet.mutate(set.id)}
                   onRemove={() => mutations.removeExercise.mutate(item.id)}
@@ -145,6 +151,7 @@ export function SessionDetailContainer({ sessionId }: { sessionId: number }) {
               <SetForm
                 key={setEditing.set?.id ?? 'new'}
                 initial={setEditing.set}
+                defaultWeight={setEditing.defaultWeight}
                 pending={setMutation.isPending}
                 error={setMutation.error}
                 onSubmit={saveSet}

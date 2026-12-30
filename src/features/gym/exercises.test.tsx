@@ -14,6 +14,7 @@ const created: Exercise = {
   exercise_type: 'compound',
   instructions: 'Low bar',
   image_url: null,
+  working_weight_kg: null,
   catalog_id: null,
   catalog_images: null,
   created_at: '2026-10-01T10:00:00Z',
@@ -28,7 +29,7 @@ describe('exercises', () => {
       http.get(apiUrl('/gym/exercises'), () => HttpResponse.json(exercises)),
       http.post(apiUrl('/gym/exercises'), async ({ request }) => {
         posted = await request.json()
-        exercises.push(created)
+        exercises.push({ ...created, working_weight_kg: 62.5 })
         return HttpResponse.json(created, { status: 201 })
       }),
       http.put(apiUrl('/gym/exercises/7/photo'), () => {
@@ -57,6 +58,7 @@ describe('exercises', () => {
     await user.selectOptions(within(dialog).getByLabelText('Equipamiento'), 'barbell')
     await user.selectOptions(within(dialog).getByLabelText('Tipo de ejercicio'), 'compound')
     await user.type(within(dialog).getByLabelText('Instrucciones'), 'Low bar')
+    await user.type(within(dialog).getByLabelText('Peso de trabajo (kg)'), '62,5')
     // The photo is picked before the exercise exists and uploaded right after creating it.
     await user.upload(
       within(dialog).getByLabelText('Elegir foto'),
@@ -74,11 +76,12 @@ describe('exercises', () => {
       equipment: 'barbell',
       exercise_type: 'compound',
       instructions: 'Low bar',
+      working_weight_kg: 62.5,
     })
 
     const item = (await screen.findByText('Back squat')).closest('li')
     expect(item).not.toBeNull()
-    for (const text of ['Cuádriceps', 'Barra', 'Compuesto', 'Secundarios: Glúteos', 'Low bar']) {
+    for (const text of ['Cuádriceps', 'Barra', 'Compuesto', 'Secundarios: Glúteos', 'Low bar', 'Peso de trabajo: 62.5 kg']) {
       expect(within(item as HTMLElement).getByText(text)).toBeInTheDocument()
     }
   })
@@ -106,6 +109,32 @@ describe('exercises', () => {
     await waitFor(() =>
       expect(patched).toMatchObject({ muscle_group: 'glutes', secondary_muscles: ['quadriceps'] }),
     )
+  })
+
+  it('clears the working weight and rejects zero', async () => {
+    let patched: unknown
+    server.use(
+      http.get(apiUrl('/gym/exercises'), () => HttpResponse.json([{ ...created, working_weight_kg: 60 }])),
+      http.patch(apiUrl('/gym/exercises/7'), async ({ request }) => {
+        patched = await request.json()
+        return HttpResponse.json({ ...created, ...(patched as object) })
+      }),
+    )
+    const { user } = renderApp({ route: '/gym/exercises' })
+    await user.click(await screen.findByRole('button', { name: 'Editar' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Editar ejercicio' }))
+    const weight = dialog.getByLabelText('Peso de trabajo (kg)')
+    expect(weight).toHaveValue('60')
+
+    await user.clear(weight)
+    await user.type(weight, '0')
+    await user.click(dialog.getByRole('button', { name: 'Guardar cambios' }))
+    expect(await dialog.findByText('Debe ser mayor que 0')).toBeInTheDocument()
+    expect(patched).toBeUndefined()
+
+    await user.clear(weight)
+    await user.click(dialog.getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(patched).toMatchObject({ working_weight_kg: null }))
   })
 
   it('shows the conflict message when deleting an exercise in use', async () => {

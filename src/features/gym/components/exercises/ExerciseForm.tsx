@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactNode } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
-import { optionalText } from '@/shared/lib/forms'
+import { numberToInput, optionalNumber, optionalText, orNull } from '@/shared/lib/forms'
 import { Button, Checkbox, ErrorMessage, Input, Select, Textarea } from '@/shared/ui'
 import {
   EQUIPMENT,
@@ -29,6 +29,7 @@ const schema = z
     secondary_muscles: z.array(z.enum(MUSCLE_GROUPS)),
     equipment: requiredChoice(EQUIPMENT, 'Elige el equipamiento'),
     exercise_type: requiredChoice(EXERCISE_TYPES, 'Elige el tipo de ejercicio'),
+    working_weight_kg: optionalNumber(z.number().positive('Debe ser mayor que 0')),
     instructions: optionalText,
   })
   .refine((values) => new Set(values.secondary_muscles).size === values.secondary_muscles.length, {
@@ -66,6 +67,7 @@ export function ExerciseForm({ initial, pending, error, onSubmit, onCancel, chil
       secondary_muscles: initial?.secondary_muscles ?? [],
       equipment: initial?.equipment ?? '',
       exercise_type: initial?.exercise_type ?? '',
+      working_weight_kg: numberToInput(initial?.working_weight_kg),
       instructions: initial?.instructions ?? '',
     },
   })
@@ -89,7 +91,9 @@ export function ExerciseForm({ initial, pending, error, onSubmit, onCancel, chil
     <form
       noValidate
       className="flex flex-col gap-3"
-      onSubmit={handleSubmit((values) => onSubmit({ ...values, instructions: values.instructions ?? null }))}
+      onSubmit={handleSubmit((values) =>
+        onSubmit({ ...values, working_weight_kg: orNull(values.working_weight_kg), instructions: values.instructions ?? null }),
+      )}
     >
       <Input label="Nombre" error={errors.name?.message} {...register('name')} />
       <Select
@@ -140,6 +144,13 @@ export function ExerciseForm({ initial, pending, error, onSubmit, onCancel, chil
         options={EXERCISE_TYPE_OPTIONS}
         error={errors.exercise_type?.message}
         {...register('exercise_type')}
+      />
+      <Input
+        label="Peso de trabajo (kg)"
+        inputMode="decimal"
+        hint="Opcional. Rellena la primera serie que añadas y se compara con lo que levantas."
+        error={errors.working_weight_kg?.message}
+        {...register('working_weight_kg')}
       />
       <Textarea label="Instrucciones" placeholder="Descripción de la técnica" {...register('instructions')} />
       {children}

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { formatWeight } from '@/shared/lib/format'
 import { Badge, Button, ConfirmButton } from '@/shared/ui'
 import { EQUIPMENT_LABELS, EXERCISE_TYPE_LABELS, MUSCLE_GROUP_LABELS, type Exercise } from '../../api/types'
 import { ExerciseThumbnail } from './ExerciseThumbnail'
@@ -21,6 +22,7 @@ export function ExerciseList({ exercises, onEdit, onDelete }: ExerciseListProps)
               <Badge tone="info">{MUSCLE_GROUP_LABELS[exercise.muscle_group]}</Badge>
               <Badge>{EQUIPMENT_LABELS[exercise.equipment]}</Badge>
               <Badge tone="success">{EXERCISE_TYPE_LABELS[exercise.exercise_type]}</Badge>
+              {exercise.working_weight_kg != null && <Badge>Peso de trabajo: {formatWeight(exercise.working_weight_kg)}</Badge>}
             </div>
             {exercise.secondary_muscles.length > 0 && (
               <p className="mt-1 truncate text-sm text-ink-muted">

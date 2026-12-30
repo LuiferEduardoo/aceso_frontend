@@ -2037,7 +2037,7 @@
         "tags": [
           "gym"
         ],
-        "summary": "Routine weights the user outgrew in this session (nothing changes until accepted)",
+        "summary": "Weights the user outgrew in this session (nothing changes until accepted)",
         "operationId": "list_weight_suggestions_gym_sessions__session_id__weight_suggestions_get",
         "security": [
           {
@@ -2092,7 +2092,7 @@
         "tags": [
           "gym"
         ],
-        "summary": "Accept the suggested weight as the routine exercise's new target",
+        "summary": "Accept the suggested weight in the routine or, without one, in the exercise",
         "operationId": "accept_weight_suggestion_gym_session_exercises__session_exercise_id__weight_suggestion_accept_post",
         "security": [
           {
@@ -2120,7 +2120,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoutineExerciseRead"
+                  "$ref": "#/components/schemas/AcceptedWeightRead"
                 }
               }
             }
@@ -5216,6 +5216,33 @@
   },
   "components": {
     "schemas": {
+      "AcceptedWeightRead": {
+        "properties": {
+          "session_exercise_id": {
+            "type": "integer",
+            "title": "Session Exercise Id"
+          },
+          "exercise_id": {
+            "type": "integer",
+            "title": "Exercise Id"
+          },
+          "target": {
+            "$ref": "#/components/schemas/WeightTarget"
+          },
+          "target_weight_kg": {
+            "type": "number",
+            "title": "Target Weight Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_exercise_id",
+          "exercise_id",
+          "target",
+          "target_weight_kg"
+        ],
+        "title": "AcceptedWeightRead"
+      },
       "ActivityRead": {
         "properties": {
           "id": {
@@ -6679,6 +6706,19 @@
             ],
             "title": "Instructions",
             "description": "Technique description."
+          },
+          "working_weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working Weight Kg",
+            "description": "Usual weight, used when no routine sets one for the exercise."
           }
         },
         "type": "object",
@@ -6760,6 +6800,18 @@
             ],
             "title": "Instructions"
           },
+          "working_weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working Weight Kg",
+            "description": "Usual weight, used when no routine sets one for the exercise."
+          },
           "image_url": {
             "anyOf": [
               {
@@ -6809,6 +6861,7 @@
           "equipment",
           "exercise_type",
           "instructions",
+          "working_weight_kg",
           "image_url",
           "catalog_id",
           "catalog_images",
@@ -7229,6 +7282,19 @@
               }
             ],
             "title": "Instructions"
+          },
+          "working_weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working Weight Kg",
+            "description": "Usual weight, used when no routine sets one for the exercise."
           },
           "catalog_id": {
             "anyOf": [
@@ -9846,6 +9912,10 @@
             "type": "integer",
             "title": "Exercise Id"
           },
+          "target": {
+            "$ref": "#/components/schemas/WeightTarget",
+            "description": "What accepting updates: the session's routine, or the exercise's own working weight when the routine does not plan it."
+          },
           "current_weight_kg": {
             "anyOf": [
               {
@@ -9856,7 +9926,7 @@
               }
             ],
             "title": "Current Weight Kg",
-            "description": "Target weight in the routine; null when it has none yet."
+            "description": "Weight in the target. For an exercise without a working weight, the one reached in its previous session; null when there is none yet."
           },
           "suggested_weight_kg": {
             "type": "number",
@@ -9867,10 +9937,20 @@
         "required": [
           "session_exercise_id",
           "exercise_id",
+          "target",
           "current_weight_kg",
           "suggested_weight_kg"
         ],
         "title": "WeightSuggestionRead"
+      },
+      "WeightTarget": {
+        "type": "string",
+        "enum": [
+          "routine",
+          "exercise"
+        ],
+        "title": "WeightTarget",
+        "description": "Where the current weight lives, and so what accepting a suggestion updates."
       },
       "WorkoutSessionCreate": {
         "properties": {

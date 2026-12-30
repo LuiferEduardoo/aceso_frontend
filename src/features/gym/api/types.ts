@@ -35,6 +35,7 @@ export type SetIntervalInput = Schemas['SetIntervalIn']
 
 export type RoutineExercise = Schemas['RoutineExerciseRead']
 export type WeightSuggestion = Schemas['WeightSuggestionRead']
+export type AcceptedWeight = Schemas['AcceptedWeightRead']
 export type ExerciseHistoryEntry = Schemas['ExerciseHistoryEntryRead']
 
 /** Both bounds are optional: an open end means "no limit". */

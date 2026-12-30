@@ -1,10 +1,10 @@
 import { api, unwrap } from '@/shared/api/client'
 import type { DateRange } from '@/shared/lib/dates'
 import type {
+  AcceptedWeight,
   ExerciseSet,
   ExerciseSetInput,
   ExerciseSetUpdate,
-  RoutineExercise,
   SessionExercise,
   WeekSessions,
   WeekSessionsCreate,
@@ -39,7 +39,7 @@ export const sessionsApi = {
   },
   weightSuggestions: (id: number): Promise<WeightSuggestion[]> =>
     unwrap(api.GET('/gym/sessions/{session_id}/weight-suggestions', byId(id))),
-  acceptWeightSuggestion: (sessionExerciseId: number): Promise<RoutineExercise> =>
+  acceptWeightSuggestion: (sessionExerciseId: number): Promise<AcceptedWeight> =>
     unwrap(
       api.POST('/gym/session-exercises/{session_exercise_id}/weight-suggestion/accept', {
         params: { path: { session_exercise_id: sessionExerciseId } },
