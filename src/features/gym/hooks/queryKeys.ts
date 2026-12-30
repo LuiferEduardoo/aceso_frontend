@@ -1,10 +1,14 @@
 import type { DateRange } from '@/shared/lib/dates'
-import type { HistoryFilters } from '../api/types'
+import type { CatalogFilters, HistoryFilters } from '../api/types'
 
 export const gymKeys = {
   all: ['gym'] as const,
   exercises: () => [...gymKeys.all, 'exercises'] as const,
   exercisePhoto: (id: number, version: string | null) => [...gymKeys.exercises(), id, 'photo', version] as const,
+  // Entries say which exercise of the user is linked, so exercise changes refresh them too.
+  catalog: () => [...gymKeys.all, 'catalog'] as const,
+  catalogSearch: (filters: CatalogFilters) => [...gymKeys.catalog(), 'search', filters] as const,
+  catalogEntry: (id: string) => [...gymKeys.catalog(), 'entry', id] as const,
   routines: () => [...gymKeys.all, 'routines'] as const,
   routine: (id: number) => [...gymKeys.routines(), id] as const,
   sessions: () => [...gymKeys.all, 'sessions'] as const,

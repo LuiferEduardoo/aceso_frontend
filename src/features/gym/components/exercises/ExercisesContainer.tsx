@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Card, EmptyState, ErrorMessage, Modal, QueryBoundary } from '@/shared/ui'
+import { Button, ButtonLink, Card, EmptyState, ErrorMessage, Modal, QueryBoundary } from '@/shared/ui'
 import type { Exercise, ExerciseCreate } from '../../api/types'
 import {
   useCreateExercise,
@@ -55,13 +55,18 @@ export function ExercisesContainer() {
   return (
     <Card
       title="Ejercicios"
-      actions={<Button onClick={() => setEditing({ mode: 'create' })}>Nuevo ejercicio</Button>}
+      actions={
+        <>
+          <ButtonLink to="/gym/exercises/catalog">Catálogo</ButtonLink>
+          <Button onClick={() => setEditing({ mode: 'create' })}>Nuevo ejercicio</Button>
+        </>
+      }
     >
       <ErrorMessage error={remove.error} title="No se pudo eliminar el ejercicio" />
       <QueryBoundary query={exercises}>
         {(list) =>
           list.length === 0 ? (
-            <EmptyState title="Aún no hay ejercicios" description="Crea tu primer ejercicio para armar rutinas." />
+            <EmptyState title="Aún no hay ejercicios" description="Agrega ejercicios del catálogo, con animación, o crea los tuyos." />
           ) : (
             <ExerciseList
               exercises={list}

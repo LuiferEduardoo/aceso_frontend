@@ -22,9 +22,13 @@ export function useExerciseHistory(exerciseId: number, filters: HistoryFilters) 
   })
 }
 
-function useInvalidateExercises() {
+export function useInvalidateExercises() {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: gymKeys.exercises() })
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: gymKeys.exercises() }),
+      queryClient.invalidateQueries({ queryKey: gymKeys.catalog() }),
+    ])
 }
 
 export function useCreateExercise() {

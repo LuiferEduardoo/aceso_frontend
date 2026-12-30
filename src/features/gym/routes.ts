@@ -17,6 +17,15 @@ export const gymRoutes: RouteObject = {
       path: 'exercises/:exerciseId/history',
       lazy: lazyPage(() => import('./pages/ExerciseHistoryPage'), (m) => m.ExerciseHistoryPage),
     },
+    { path: 'exercises/catalog', lazy: lazyPage(() => import('./pages/CatalogPage'), (m) => m.CatalogPage) },
+    {
+      path: 'exercises/catalog/credits',
+      lazy: lazyPage(() => import('./pages/CatalogCreditsPage'), (m) => m.CatalogCreditsPage),
+    },
+    {
+      path: 'exercises/catalog/:catalogId',
+      lazy: lazyPage(() => import('./pages/CatalogEntryPage'), (m) => m.CatalogEntryPage),
+    },
     { path: 'exercises', lazy: lazyPage(() => import('./pages/ExercisesPage'), (m) => m.ExercisesPage) },
   ],
 }

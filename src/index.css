@@ -15,6 +15,9 @@
   --color-surface-muted: #f3ede3;
   --color-surface-strong: #e9e1d4;
 
+  /* Backdrop of the exercise pictures: always light, they are drawn for a light page. */
+  --color-illustration: #f3ede3;
+
   /* Borders */
   --color-line: #e7dfd2;
   --color-line-strong: #cdbfaa;
@@ -66,6 +69,7 @@
     --color-surface-raised: #231f1b;
     --color-surface-muted: #2d2823;
     --color-surface-strong: #39332d;
+    --color-illustration: #cfc7bb;
 
     --color-line: #37312b;
     --color-line-strong: #4f463d;
