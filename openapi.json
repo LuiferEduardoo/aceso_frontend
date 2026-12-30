@@ -1053,6 +1053,318 @@
         }
       }
     },
+    "/gym/catalog": {
+      "get": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Search the exercise catalog",
+        "operationId": "search_catalog_gym_catalog_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Words of the Spanish or English name, in any order.",
+              "title": "Q"
+            },
+            "description": "Words of the Spanish or English name, in any order."
+          },
+          {
+            "name": "muscle_group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/MuscleGroup"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Muscle Group"
+            }
+          },
+          {
+            "name": "equipment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Equipment"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Equipment"
+            }
+          },
+          {
+            "name": "exercise_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ExerciseType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exercise Type"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 24,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogSearchRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gym/catalog/{catalog_id}": {
+      "get": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Get Catalog Exercise",
+        "operationId": "get_catalog_exercise_gym_catalog__catalog_id__get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "catalog_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "Catalog Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogEntryRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gym/catalog/{catalog_id}/add": {
+      "post": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Create one of the user's exercises from a catalog entry",
+        "operationId": "add_catalog_exercise_gym_catalog__catalog_id__add_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "catalog_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "Catalog Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CatalogAdd"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gym/catalog/{catalog_id}/images/{version}/{kind}.webp": {
+      "get": {
+        "tags": [
+          "gym"
+        ],
+        "summary": "Get Catalog Image",
+        "operationId": "get_catalog_image_gym_catalog__catalog_id__images__version___kind__webp_get",
+        "parameters": [
+          {
+            "name": "catalog_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "Catalog Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CatalogImageKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/webp": {}
+            }
+          },
+          "404": {
+            "description": "Not available"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/gym/routines": {
       "get": {
         "tags": [
@@ -5705,6 +6017,352 @@
         "type": "object",
         "title": "CalendarEventUpdate"
       },
+      "CatalogAdd": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name for the new exercise; the catalog's by default."
+          }
+        },
+        "type": "object",
+        "title": "CatalogAdd"
+      },
+      "CatalogCreditRead": {
+        "properties": {
+          "covers": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogText"
+            },
+            "type": "array",
+            "title": "Covers"
+          },
+          "work": {
+            "$ref": "#/components/schemas/CatalogSourceRead"
+          },
+          "based_on": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogSourceRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The original, when `work` is a translation or a rewrite."
+          }
+        },
+        "type": "object",
+        "required": [
+          "covers",
+          "work",
+          "based_on"
+        ],
+        "title": "CatalogCreditRead"
+      },
+      "CatalogEntryRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "muscle_group": {
+            "$ref": "#/components/schemas/MuscleGroup"
+          },
+          "secondary_muscles": {
+            "items": {
+              "$ref": "#/components/schemas/MuscleGroup"
+            },
+            "type": "array",
+            "title": "Secondary Muscles"
+          },
+          "equipment": {
+            "$ref": "#/components/schemas/Equipment"
+          },
+          "exercise_type": {
+            "$ref": "#/components/schemas/ExerciseType"
+          },
+          "images": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogImagesRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linked_exercise": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkedExerciseRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The user's exercise already linked to this entry, if any."
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions",
+            "description": "Numbered steps, one per line."
+          },
+          "machine_name": {
+            "type": "boolean",
+            "title": "Machine Name",
+            "description": "The Spanish name was made by or with the help of AI."
+          },
+          "machine_instructions": {
+            "type": "boolean",
+            "title": "Machine Instructions",
+            "description": "The Spanish instructions were made by or with the help of AI."
+          },
+          "credits": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogCreditRead"
+            },
+            "type": "array",
+            "title": "Credits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "name_en",
+          "muscle_group",
+          "secondary_muscles",
+          "equipment",
+          "exercise_type",
+          "images",
+          "linked_exercise",
+          "instructions",
+          "machine_name",
+          "machine_instructions",
+          "credits"
+        ],
+        "title": "CatalogEntryRead"
+      },
+      "CatalogImageKind": {
+        "type": "string",
+        "enum": [
+          "thumb",
+          "card",
+          "animation",
+          "still"
+        ],
+        "title": "CatalogImageKind"
+      },
+      "CatalogImagesRead": {
+        "properties": {
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url"
+          },
+          "card_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Url"
+          },
+          "animation_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Animation Url",
+            "description": "Animated WebP; null if nothing moves in it."
+          },
+          "still_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Still Url",
+            "description": "Full-size picture of entries without animation."
+          }
+        },
+        "type": "object",
+        "required": [
+          "thumb_url",
+          "card_url",
+          "animation_url",
+          "still_url"
+        ],
+        "title": "CatalogImagesRead",
+        "description": "Public image URLs, relative to the API root and safe to cache forever."
+      },
+      "CatalogItemRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "muscle_group": {
+            "$ref": "#/components/schemas/MuscleGroup"
+          },
+          "secondary_muscles": {
+            "items": {
+              "$ref": "#/components/schemas/MuscleGroup"
+            },
+            "type": "array",
+            "title": "Secondary Muscles"
+          },
+          "equipment": {
+            "$ref": "#/components/schemas/Equipment"
+          },
+          "exercise_type": {
+            "$ref": "#/components/schemas/ExerciseType"
+          },
+          "images": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogImagesRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linked_exercise": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkedExerciseRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The user's exercise already linked to this entry, if any."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "name_en",
+          "muscle_group",
+          "secondary_muscles",
+          "equipment",
+          "exercise_type",
+          "images",
+          "linked_exercise"
+        ],
+        "title": "CatalogItemRead"
+      },
+      "CatalogSearchRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItemRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Matches in the whole catalog, not only in this page."
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "CatalogSearchRead"
+      },
+      "CatalogSourceRead": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "author": {
+            "type": "string",
+            "title": "Author"
+          },
+          "license": {
+            "type": "string",
+            "title": "License",
+            "description": "SPDX identifier, e.g. CC-BY-SA-4.0."
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "author",
+          "license",
+          "url"
+        ],
+        "title": "CatalogSourceRead"
+      },
+      "CatalogText": {
+        "type": "string",
+        "enum": [
+          "name",
+          "instructions"
+        ],
+        "title": "CatalogText",
+        "description": "The texts of an entry a credit can cover."
+      },
       "DailySummaryIn": {
         "properties": {
           "day": {
@@ -6111,7 +6769,30 @@
                 "type": "null"
               }
             ],
-            "title": "Image Url"
+            "title": "Image Url",
+            "description": "The user's own photo."
+          },
+          "catalog_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Id"
+          },
+          "catalog_images": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogImagesRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Images of the linked catalog entry, if it has any."
           },
           "created_at": {
             "type": "string",
@@ -6129,6 +6810,8 @@
           "exercise_type",
           "instructions",
           "image_url",
+          "catalog_id",
+          "catalog_images",
           "created_at"
         ],
         "title": "ExerciseRead"
@@ -6546,6 +7229,19 @@
               }
             ],
             "title": "Instructions"
+          },
+          "catalog_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Id",
+            "description": "Catalog entry that illustrates it (images only; nothing else changes). null unlinks it."
           }
         },
         "type": "object",
@@ -7374,6 +8070,24 @@
           "sleep_sessions"
         ],
         "title": "IngestResultRead"
+      },
+      "LinkedExerciseRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "LinkedExerciseRead"
       },
       "Message": {
         "properties": {

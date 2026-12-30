@@ -306,6 +306,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/gym/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search the exercise catalog */
+        get: operations["search_catalog_gym_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gym/catalog/{catalog_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Catalog Exercise */
+        get: operations["get_catalog_exercise_gym_catalog__catalog_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gym/catalog/{catalog_id}/add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create one of the user's exercises from a catalog entry */
+        post: operations["add_catalog_exercise_gym_catalog__catalog_id__add_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gym/catalog/{catalog_id}/images/{version}/{kind}.webp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Catalog Image */
+        get: operations["get_catalog_image_gym_catalog__catalog_id__images__version___kind__webp_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/gym/routines": {
         parameters: {
             query?: never;
@@ -1469,6 +1537,128 @@ export interface components {
             /** All Day */
             all_day?: boolean | null;
         };
+        /** CatalogAdd */
+        CatalogAdd: {
+            /**
+             * Name
+             * @description Name for the new exercise; the catalog's by default.
+             */
+            name?: string | null;
+        };
+        /** CatalogCreditRead */
+        CatalogCreditRead: {
+            /** Covers */
+            covers: components["schemas"]["CatalogText"][];
+            work: components["schemas"]["CatalogSourceRead"];
+            /** @description The original, when `work` is a translation or a rewrite. */
+            based_on: components["schemas"]["CatalogSourceRead"] | null;
+        };
+        /** CatalogEntryRead */
+        CatalogEntryRead: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Name En */
+            name_en: string;
+            muscle_group: components["schemas"]["MuscleGroup"];
+            /** Secondary Muscles */
+            secondary_muscles: components["schemas"]["MuscleGroup"][];
+            equipment: components["schemas"]["Equipment"];
+            exercise_type: components["schemas"]["ExerciseType"];
+            images: components["schemas"]["CatalogImagesRead"] | null;
+            /** @description The user's exercise already linked to this entry, if any. */
+            linked_exercise: components["schemas"]["LinkedExerciseRead"] | null;
+            /**
+             * Instructions
+             * @description Numbered steps, one per line.
+             */
+            instructions: string | null;
+            /**
+             * Machine Name
+             * @description The Spanish name was made by or with the help of AI.
+             */
+            machine_name: boolean;
+            /**
+             * Machine Instructions
+             * @description The Spanish instructions were made by or with the help of AI.
+             */
+            machine_instructions: boolean;
+            /** Credits */
+            credits: components["schemas"]["CatalogCreditRead"][];
+        };
+        /**
+         * CatalogImageKind
+         * @enum {string}
+         */
+        CatalogImageKind: "thumb" | "card" | "animation" | "still";
+        /**
+         * CatalogImagesRead
+         * @description Public image URLs, relative to the API root and safe to cache forever.
+         */
+        CatalogImagesRead: {
+            /** Thumb Url */
+            thumb_url: string | null;
+            /** Card Url */
+            card_url: string | null;
+            /**
+             * Animation Url
+             * @description Animated WebP; null if nothing moves in it.
+             */
+            animation_url: string | null;
+            /**
+             * Still Url
+             * @description Full-size picture of entries without animation.
+             */
+            still_url: string | null;
+        };
+        /** CatalogItemRead */
+        CatalogItemRead: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Name En */
+            name_en: string;
+            muscle_group: components["schemas"]["MuscleGroup"];
+            /** Secondary Muscles */
+            secondary_muscles: components["schemas"]["MuscleGroup"][];
+            equipment: components["schemas"]["Equipment"];
+            exercise_type: components["schemas"]["ExerciseType"];
+            images: components["schemas"]["CatalogImagesRead"] | null;
+            /** @description The user's exercise already linked to this entry, if any. */
+            linked_exercise: components["schemas"]["LinkedExerciseRead"] | null;
+        };
+        /** CatalogSearchRead */
+        CatalogSearchRead: {
+            /** Items */
+            items: components["schemas"]["CatalogItemRead"][];
+            /**
+             * Total
+             * @description Matches in the whole catalog, not only in this page.
+             */
+            total: number;
+        };
+        /** CatalogSourceRead */
+        CatalogSourceRead: {
+            /** Source */
+            source: string;
+            /** Author */
+            author: string;
+            /**
+             * License
+             * @description SPDX identifier, e.g. CC-BY-SA-4.0.
+             */
+            license: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * CatalogText
+         * @description The texts of an entry a credit can cover.
+         * @enum {string}
+         */
+        CatalogText: "name" | "instructions";
         /** DailySummaryIn */
         DailySummaryIn: {
             /**
@@ -1581,8 +1771,15 @@ export interface components {
             exercise_type: components["schemas"]["ExerciseType"];
             /** Instructions */
             instructions: string | null;
-            /** Image Url */
+            /**
+             * Image Url
+             * @description The user's own photo.
+             */
             image_url: string | null;
+            /** Catalog Id */
+            catalog_id: string | null;
+            /** @description Images of the linked catalog entry, if it has any. */
+            catalog_images: components["schemas"]["CatalogImagesRead"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1684,6 +1881,11 @@ export interface components {
             exercise_type?: components["schemas"]["ExerciseType"] | null;
             /** Instructions */
             instructions?: string | null;
+            /**
+             * Catalog Id
+             * @description Catalog entry that illustrates it (images only; nothing else changes). null unlinks it.
+             */
+            catalog_id?: string | null;
         };
         /** GarminConnectRequest */
         GarminConnectRequest: {
@@ -1985,6 +2187,13 @@ export interface components {
             samples: number;
             /** Sleep Sessions */
             sleep_sessions: number;
+        };
+        /** LinkedExerciseRead */
+        LinkedExerciseRead: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
         };
         /** Message */
         Message: {
@@ -3269,6 +3478,149 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ExerciseRead"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_catalog_gym_catalog_get: {
+        parameters: {
+            query?: {
+                /** @description Words of the Spanish or English name, in any order. */
+                q?: string | null;
+                muscle_group?: components["schemas"]["MuscleGroup"] | null;
+                equipment?: components["schemas"]["Equipment"] | null;
+                exercise_type?: components["schemas"]["ExerciseType"] | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogSearchRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_catalog_exercise_gym_catalog__catalog_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                catalog_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogEntryRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_catalog_exercise_gym_catalog__catalog_id__add_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                catalog_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CatalogAdd"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_catalog_image_gym_catalog__catalog_id__images__version___kind__webp_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                catalog_id: string;
+                version: string;
+                kind: components["schemas"]["CatalogImageKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": unknown;
+                };
+            };
+            /** @description Not available */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

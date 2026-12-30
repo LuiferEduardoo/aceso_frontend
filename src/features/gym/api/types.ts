@@ -7,6 +7,13 @@ export type MuscleGroup = Schemas['MuscleGroup']
 export type Equipment = Schemas['Equipment']
 export type ExerciseType = Schemas['ExerciseType']
 
+export type CatalogItem = Schemas['CatalogItemRead']
+export type CatalogEntry = Schemas['CatalogEntryRead']
+export type CatalogImages = Schemas['CatalogImagesRead']
+export type CatalogCredit = Schemas['CatalogCreditRead']
+export type CatalogSource = Schemas['CatalogSourceRead']
+export type CatalogPage = Schemas['CatalogSearchRead']
+
 export type Routine = Schemas['RoutineRead']
 export type RoutineCreate = Schemas['RoutineCreate']
 export type RoutineUpdate = Schemas['RoutineUpdate']
@@ -34,6 +41,13 @@ export type ExerciseHistoryEntry = Schemas['ExerciseHistoryEntryRead']
 export interface HistoryFilters {
   from?: string
   to?: string
+}
+
+export interface CatalogFilters {
+  q?: string
+  muscle_group?: MuscleGroup
+  equipment?: Equipment
+  exercise_type?: ExerciseType
 }
 
 export const MUSCLE_GROUPS = [
@@ -98,6 +112,13 @@ export const EXERCISE_TYPE_LABELS: Record<ExerciseType, string> = {
   isolation: 'Aislamiento',
   cardio: 'Cardio',
 }
+
+const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
+  values.map((value) => ({ value, label: labels[value] }))
+
+export const MUSCLE_GROUP_OPTIONS = toOptions(MUSCLE_GROUPS, MUSCLE_GROUP_LABELS)
+export const EQUIPMENT_OPTIONS = toOptions(EQUIPMENT, EQUIPMENT_LABELS)
+export const EXERCISE_TYPE_OPTIONS = toOptions(EXERCISE_TYPES, EXERCISE_TYPE_LABELS)
 
 /** Picker label that disambiguates exercises by their primary muscle group. */
 export function exerciseOptionLabel(exercise: Pick<Exercise, 'name' | 'muscle_group'>): string {

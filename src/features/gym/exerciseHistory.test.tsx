@@ -15,6 +15,8 @@ const exercise: Exercise = {
   exercise_type: 'cardio',
   instructions: null,
   image_url: null,
+  catalog_id: null,
+  catalog_images: null,
   created_at: '2026-10-01T10:00:00Z',
 }
 

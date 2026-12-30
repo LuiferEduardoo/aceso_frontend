@@ -6,11 +6,12 @@ import { optionalText } from '@/shared/lib/forms'
 import { Button, Checkbox, ErrorMessage, Input, Select, Textarea } from '@/shared/ui'
 import {
   EQUIPMENT,
-  EQUIPMENT_LABELS,
+  EQUIPMENT_OPTIONS,
   EXERCISE_TYPES,
-  EXERCISE_TYPE_LABELS,
+  EXERCISE_TYPE_OPTIONS,
   MUSCLE_GROUPS,
   MUSCLE_GROUP_LABELS,
+  MUSCLE_GROUP_OPTIONS,
   type Exercise,
   type ExerciseCreate,
   type MuscleGroup,
@@ -38,10 +39,6 @@ const schema = z
     path: ['secondary_muscles'],
     message: 'Los músculos secundarios no pueden incluir el grupo muscular principal',
   })
-
-const MUSCLE_GROUP_OPTIONS = MUSCLE_GROUPS.map((value) => ({ value, label: MUSCLE_GROUP_LABELS[value] }))
-const EQUIPMENT_OPTIONS = EQUIPMENT.map((value) => ({ value, label: EQUIPMENT_LABELS[value] }))
-const EXERCISE_TYPE_OPTIONS = EXERCISE_TYPES.map((value) => ({ value, label: EXERCISE_TYPE_LABELS[value] }))
 
 interface ExerciseFormProps {
   initial?: Exercise
